@@ -1,0 +1,9 @@
+feat: 新增「拨云见日」登录成功转场动画
+
+口号「吉智即是极致」配品牌紫青渐变开场，登录/注册成功进入论坛时播放一次。
+
+- stores/intro.js：Pinia 管 active 状态，trigger()/finish() 控制显隐，尊重系统「减弱动态效果」
+- components/IntroSplash.vue：云层合拢→logo+名称+口号浮现→两云向两侧滑开、日晕露出身后论坛，约 2.9s 自动收起，可点击跳过
+- App.vue：挂载 IntroSplash 覆盖于 router-view 之上
+- views/Login.vue：afterAuth() 登录/注册成功后先 trigger 盖云再 router.push，实现进门转场
+- 仅由登录成功事件触发，刷新/直接访问/SPA 内部路由切换均不重播

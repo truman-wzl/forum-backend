@@ -94,10 +94,12 @@ import {
   resetPassword
 } from '@/api/user'
 import { useUserStore } from '@/stores/user'
+import { useIntroStore } from '@/stores/intro'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const intro = useIntroStore()
 
 const tab = ref('login')
 const loading = ref(false)
@@ -205,6 +207,9 @@ async function onSendForgotCode() {
 
 function afterAuth() {
   const redirect = route.query.redirect
+  // 先盖上「拨云见日」转场遮罩，再跳转到论坛页；
+  // 遮罩浮于最上层，跳转完成后云层向两侧滑开、日晕露出身后已加载好的论坛。
+  intro.trigger()
   router.push(redirect || '/posts')
 }
 
