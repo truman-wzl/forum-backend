@@ -1,0 +1,6 @@
+# 本地私密配置：邮箱 SMTP 授权码。此文件已被 .gitignore 忽略，不会提交到仓库。
+# 若换机器或文件缺失，请重新填写，或在 application.yml 对应项配置环境变量 FORUM_MAIL_USERNAME / FORUM_MAIL_AUTH_CODE。
+spring:
+  mail:
+    username: 2017934282@qq.com
+    password: pdofmxnqkeddbigh
