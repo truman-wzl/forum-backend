@@ -11,6 +11,7 @@ export default defineConfig({
     }
   },
   server: {
+    host: true, // 监听 0.0.0.0，允许同局域网设备（如舍友）通过本机 IP 访问；改回 false/删除则仅本机
     port: 5173,
     open: true,
     proxy: {

@@ -42,3 +42,6 @@ build/
 
 ### 运行时日志 ###
 *.log
+
+### 桌面启动器编译产物（换机器用 csc 重新编译 ForumLauncher.cs 即可，不入库）###
+/forum.exe
