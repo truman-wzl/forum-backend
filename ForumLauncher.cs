@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 
-[assembly: AssemblyTitle("Simple Forum Launcher")]
-[assembly: AssemblyProduct("Simple Forum")]
-[assembly: AssemblyDescription("Launch the forum backend + frontend and open the browser")]
+[assembly: AssemblyTitle("JiZhi Forum Launcher")]
+[assembly: AssemblyProduct("JiZhi Forum")]
+[assembly: AssemblyDescription("Launch the JiZhi Forum backend + frontend and open the browser")]
 
 // A tiny wrapper so the app has its own executable + embedded icon.
 // Double-clicking it runs start-forum.ps1 (which starts Spring Boot + Vite and opens the browser).

@@ -70,9 +70,9 @@ public class VerifyCodeService {
         store.put(key, new CodeEntry(code, System.currentTimeMillis() + TTL_MILLIS));
 
         String subject = switch (scene) {
-            case SCENE_REGISTER -> "【简易智能贴吧】注册邮箱验证码";
-            case SCENE_BIND -> "【简易智能贴吧】绑定邮箱验证码";
-            default -> "【简易智能贴吧】找回密码验证码";
+            case SCENE_REGISTER -> "【吉智论坛】注册邮箱验证码";
+            case SCENE_BIND -> "【吉智论坛】绑定邮箱验证码";
+            default -> "【吉智论坛】找回密码验证码";
         };
         String body = "您的验证码是：" + code + "\n"
                 + "有效期 5 分钟，请勿泄露给任何人。\n"

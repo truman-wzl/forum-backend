@@ -3,7 +3,7 @@
     <el-card class="login-card">
       <div class="logo">
         <el-icon :size="30"><ChatDotRound /></el-icon>
-        <h2>简易智能贴吧</h2>
+        <h2>吉智论坛</h2>
       </div>
 
       <el-tabs v-model="tab" stretch>

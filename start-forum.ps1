@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'SilentlyContinue'
 $root = 'D:\Dev\projects\forum-backend'
 
 function Test-Port($port) {
@@ -21,10 +21,10 @@ function Wait-Port($port, $label, $maxSec) {
   return (Test-Port $port)
 }
 
-$host.UI.RawUI.WindowTitle = '简易智能贴吧 启动器'
+$host.UI.RawUI.WindowTitle = '吉智论坛 启动器'
 Write-Host ''
 Write-Host '  ==========================================' -ForegroundColor Cyan
-Write-Host '         简易智能贴吧  正在启动，请稍候' -ForegroundColor Cyan
+Write-Host '         吉智论坛  正在启动，请稍候' -ForegroundColor Cyan
 Write-Host '  ==========================================' -ForegroundColor Cyan
 Write-Host ''
 

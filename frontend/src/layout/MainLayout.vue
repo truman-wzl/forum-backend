@@ -3,7 +3,7 @@
     <el-header class="header">
       <div class="brand" @click="router.push('/posts')">
         <el-icon :size="22"><ChatDotRound /></el-icon>
-        <span>简易智能贴吧</span>
+        <span>吉智论坛</span>
       </div>
 
       <div class="search">

@@ -37,7 +37,7 @@ public class AgentService {
     public String assist(AssistRequest req) {
         String hint = StringUtils.hasText(req.getCategoryName())
                 ? "，帖子将发布在「" + req.getCategoryName() + "」板块" : "";
-        String system = "你是一个贴吧发帖助手。根据用户给出的关键词，生成一篇帖子草稿，包含一个吸引人的标题和一段正文"
+        String system = "你是一个吉智论坛发帖助手。根据用户给出的关键词，生成一篇帖子草稿，包含一个吸引人的标题和一段正文"
                 + hint + "。直接输出草稿内容，不要多余解释。";
         String user = "关键词：" + req.getKeywords();
         return invoke(ASSIST, user, system, user);
