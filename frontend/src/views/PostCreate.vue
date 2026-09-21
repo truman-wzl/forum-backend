@@ -83,11 +83,13 @@ import { EditPen, MagicStick, Picture, VideoCamera, Delete } from '@element-plus
 import { ElMessage } from 'element-plus'
 import { createPost, listCategories, uploadMedia } from '@/api/post'
 import { assist } from '@/api/agent'
+import { useDraftStore } from '@/stores/draft'
 
 const router = useRouter()
 const formRef = ref()
 const categories = ref([])
 const submitting = ref(false)
+const draftStore = useDraftStore()
 
 const form = reactive({ title: '', content: '', categoryId: null, imageUrl: '', videoUrl: '' })
 const rules = {
@@ -174,6 +176,15 @@ async function onSubmit() {
 
 onMounted(async () => {
   categories.value = await listCategories()
+  // 若从 AI 助手带了草稿过来：预填标题/正文，并按分类名匹配到真实 categoryId
+  const d = draftStore.consume()
+  if (d) {
+    form.title = d.title || ''
+    form.content = d.content || ''
+    const matched = categories.value.find((c) => c.name === d.categoryName)
+    if (matched) form.categoryId = matched.id
+    ElMessage.success('已载入 AI 草稿，可继续编辑或补充配图后发布')
+  }
 })
 </script>
 

@@ -1,6 +1,8 @@
 package com.forum.forumbackend.controller;
 
 import com.forum.forumbackend.common.result.ApiResult;
+import com.forum.forumbackend.dto.AgentChatRequest;
+import com.forum.forumbackend.dto.AgentChatResponse;
 import com.forum.forumbackend.dto.AssistRequest;
 import com.forum.forumbackend.dto.GuideRequest;
 import com.forum.forumbackend.dto.SummaryRequest;
@@ -35,5 +37,11 @@ public class AgentController {
     @PostMapping("/guide")
     public ApiResult<String> guide(@Valid @RequestBody GuideRequest request) {
         return ApiResult.ok(agentService.guide(request));
+    }
+
+    /** 多轮对话式发帖润色 Agent */
+    @PostMapping("/chat")
+    public ApiResult<AgentChatResponse> chat(@Valid @RequestBody AgentChatRequest request) {
+        return ApiResult.ok(agentService.chat(request));
     }
 }

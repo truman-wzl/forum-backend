@@ -14,6 +14,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 大模型客户端：Java HttpClient 调用 OpenAI 兼容 Chat Completions 接口。
@@ -41,20 +43,31 @@ public class LlmClient {
             .build();
 
     /**
-     * 发起一次对话补全。
+     * 发起一次对话补全（单轮：system + user）。内部转调多轮版本。
      */
     public String chat(String systemPrompt, String userPrompt) {
+        List<Map<String, String>> messages = new java.util.ArrayList<>();
+        if (StringUtils.hasText(systemPrompt)) {
+            messages.add(Map.of("role", "system", "content", systemPrompt));
+        }
+        messages.add(Map.of("role", "user", "content", userPrompt));
+        return chat(messages);
+    }
+
+    /**
+     * 发起一次多轮对话补全：messages 为完整的 role/content 列表（含可选 system 首条）。
+     */
+    public String chat(List<Map<String, String>> messages) {
         if (!StringUtils.hasText(apiKey)) {
             throw new BusinessException("未配置大模型 API Key，请设置 forum.agent.api-key 或环境变量 FORUM_AGENT_API_KEY");
         }
         try {
             ObjectNode body = objectMapper.createObjectNode();
             body.put("model", model);
-            var messages = body.putArray("messages");
-            if (StringUtils.hasText(systemPrompt)) {
-                messages.addObject().put("role", "system").put("content", systemPrompt);
+            var arr = body.putArray("messages");
+            for (Map<String, String> m : messages) {
+                arr.addObject().put("role", m.get("role")).put("content", m.get("content"));
             }
-            messages.addObject().put("role", "user").put("content", userPrompt);
             body.put("temperature", 0.7);
 
             HttpRequest request = HttpRequest.newBuilder()
