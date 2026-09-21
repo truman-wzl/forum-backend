@@ -21,10 +21,13 @@
         </el-form-item>
         <el-form-item label="配图（可选）">
           <div class="media-wrap">
-            <el-upload :show-file-list="false" accept="image/*" :http-request="onUploadImage">
-              <el-button :icon="Picture" :loading="imageUploading">上传图片</el-button>
-            </el-upload>
-            <span v-if="!form.imageUrl" class="media-tip">支持 jpg/png/gif/webp/bmp，不超过 5MB</span>
+            <div class="media-row">
+              <el-upload :show-file-list="false" accept="image/*" :http-request="onUploadImage">
+                <el-button :icon="Picture" :loading="imageUploading">上传图片</el-button>
+              </el-upload>
+              <el-button :icon="MagicStick" :loading="aiImageLoading" @click="openAiImage">AI 配图</el-button>
+            </div>
+            <span v-if="!form.imageUrl" class="media-tip">支持 jpg/png/gif/webp/bmp，不超过 5MB；也可用 AI 生成一张配图</span>
             <div v-if="form.imageUrl" class="img-preview">
               <el-image
                 :src="form.imageUrl"
@@ -73,6 +76,27 @@
         <el-button type="primary" :loading="aiLoading" @click="onGenerate">生成</el-button>
       </template>
     </el-dialog>
+
+    <!-- AI 配图对话框 -->
+    <el-dialog v-model="aiImageDialog" title="AI 生成配图" width="480px">
+      <el-form label-position="top">
+        <el-form-item label="画面描述">
+          <el-input
+            v-model="aiImagePrompt"
+            type="textarea"
+            :rows="3"
+            placeholder="描述你想要的配图，例如：一只橘猫坐在窗台，阳光，插画风"
+          />
+        </el-form-item>
+        <div class="media-tip">通义万相生成约需 10~30 秒，请耐心等待；生成完成后会自动作为帖子配图。</div>
+      </el-form>
+      <template #footer>
+        <el-button @click="aiImageDialog = false">取消</el-button>
+        <el-button type="primary" :loading="aiImageLoading" @click="onGenImage">
+          {{ aiImageLoading ? '生成中，请稍候…' : '生成' }}
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -82,7 +106,7 @@ import { useRouter } from 'vue-router'
 import { EditPen, MagicStick, Picture, VideoCamera, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { createPost, listCategories, uploadMedia } from '@/api/post'
-import { assist } from '@/api/agent'
+import { assist, genImage } from '@/api/agent'
 import { useDraftStore } from '@/stores/draft'
 
 const router = useRouter()
@@ -103,6 +127,11 @@ const aiDialog = ref(false)
 const aiLoading = ref(false)
 const aiKeywords = ref('')
 
+// AI 配图（通义万相生图）
+const aiImageDialog = ref(false)
+const aiImagePrompt = ref('')
+const aiImageLoading = ref(false)
+
 function onAssist() {
   aiDialog.value = true
 }
@@ -121,6 +150,30 @@ async function onGenerate() {
     aiDialog.value = false
   } finally {
     aiLoading.value = false
+  }
+}
+
+function openAiImage() {
+  // 默认用标题作为画面描述，用户可改
+  aiImagePrompt.value = form.title || ''
+  aiImageDialog.value = true
+}
+
+async function onGenImage() {
+  if (!aiImagePrompt.value.trim()) {
+    ElMessage.warning('请先输入画面描述')
+    return
+  }
+  aiImageLoading.value = true
+  try {
+    const res = await genImage({ prompt: aiImagePrompt.value })
+    form.imageUrl = res.url
+    aiImageDialog.value = false
+    ElMessage.success('AI 配图已生成并设为帖子配图')
+  } catch {
+    // request.js 拦截器已提示错误信息
+  } finally {
+    aiImageLoading.value = false
   }
 }
 
@@ -208,6 +261,11 @@ onMounted(async () => {
   align-items: flex-start;
   gap: 8px;
   width: 100%;
+}
+.media-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .media-tip {
   font-size: 12px;

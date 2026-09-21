@@ -63,6 +63,12 @@ forum:
     model: ${FORUM_AGENT_MODEL:qwen-plus}
     # 连接/读取超时（毫秒）
     timeout: 30000
+    # AI 生图（通义万相）：走公网 DashScope 异步任务接口，复用 forum.agent.api-key 同一把密钥
+    image:
+      synthesis-url: ${FORUM_AGENT_IMAGE_SYNTHESIS_URL:https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis}
+      task-url: ${FORUM_AGENT_TASK_URL:https://dashscope.aliyuncs.com/api/v1/tasks/}
+      model: ${FORUM_AGENT_IMAGE_MODEL:wanx2.1-t2i-turbo}
+      size: ${FORUM_AGENT_IMAGE_SIZE:1024*1024}
   # 文件上传（头像）配置
   upload:
     # 相对项目根目录，运行时解析为绝对路径；通过 /uploads/** 静态访问

@@ -5,11 +5,15 @@ import com.forum.forumbackend.dto.AgentChatRequest;
 import com.forum.forumbackend.dto.AgentChatResponse;
 import com.forum.forumbackend.dto.AssistRequest;
 import com.forum.forumbackend.dto.GuideRequest;
+import com.forum.forumbackend.dto.ImageGenRequest;
 import com.forum.forumbackend.dto.SummaryRequest;
 import com.forum.forumbackend.service.AgentService;
+import com.forum.forumbackend.service.ImageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 /**
  * Agent 接口：智能摘要、发帖助手、客服导览（均需 Token）。
@@ -20,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class AgentController {
 
     private final AgentService agentService;
+    private final ImageService imageService;
 
     /** 智能摘要 */
     @PostMapping("/summary")
@@ -43,5 +48,12 @@ public class AgentController {
     @PostMapping("/chat")
     public ApiResult<AgentChatResponse> chat(@Valid @RequestBody AgentChatRequest request) {
         return ApiResult.ok(agentService.chat(request));
+    }
+
+    /** AI 生图（通义万相）：传入画面描述，返回 { url } */
+    @PostMapping("/image")
+    public ApiResult<Map<String, String>> image(@Valid @RequestBody ImageGenRequest request) {
+        String url = imageService.generate(request.getPrompt());
+        return ApiResult.ok(Map.of("url", url));
     }
 }
