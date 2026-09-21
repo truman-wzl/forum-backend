@@ -1,0 +1,6 @@
+# Electron 依赖与打包产物不入库
+node_modules/
+release/
+
+# 运行日志
+*.log

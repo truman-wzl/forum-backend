@@ -1,0 +1,51 @@
+{
+  "name": "jizhi-forum-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "吉智论坛桌面客户端（Electron 壳）",
+  "main": "main.cjs",
+  "author": "truman-wzl",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win --dir",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.jizhi.forum",
+    "productName": "吉智论坛",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "loading.html",
+      "icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "吉智论坛"
+    },
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "web",
+        "filter": ["**/*"]
+      }
+    ]
+  }
+}
