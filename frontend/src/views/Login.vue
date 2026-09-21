@@ -77,7 +77,11 @@
           </el-form>
         </el-tab-pane>
       </el-tabs>
-      <p class="tip text-muted">默认管理员：admin / admin123</p>
+
+      <div class="foot">
+        <p class="foot-line">{{ appVersion }} · {{ versionDesc }}</p>
+        <p class="foot-line">© {{ year }} {{ author }} · 保留所有权利</p>
+      </div>
     </el-card>
   </div>
 </template>
@@ -100,6 +104,12 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const intro = useIntroStore()
+
+// 登录页底部版本与版权信息（以后改版/改描述只需改这里）
+const appVersion = 'v1.0.0'
+const versionDesc = '吉智论坛 · 校园智慧社区'
+const author = '鸣川拓野'
+const year = new Date().getFullYear()
 
 const tab = ref('login')
 const loading = ref(false)
@@ -298,8 +308,15 @@ async function onReset() {
 .code-row .el-input {
   flex: 1;
 }
-.tip {
+.foot {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
   text-align: center;
-  margin-top: 12px;
+}
+.foot-line {
+  margin: 2px 0;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 </style>

@@ -69,6 +69,12 @@ forum:
       task-url: ${FORUM_AGENT_TASK_URL:https://dashscope.aliyuncs.com/api/v1/tasks/}
       model: ${FORUM_AGENT_IMAGE_MODEL:wanx2.1-t2i-turbo}
       size: ${FORUM_AGENT_IMAGE_SIZE:1024*1024}
+  # 初始管理员（仅当库中不存在任何 ADMIN 时创建一次）
+  admin:
+    student-id: ${FORUM_ADMIN_STUDENT_ID:admin}
+    # 初始密码：故意不给默认值，未配置则跳过创建，避免弱口令；
+    # 需要时用环境变量 FORUM_ADMIN_INIT_PASSWORD 注入，或写入 application-local.yml
+    init-password: ${FORUM_ADMIN_INIT_PASSWORD:}
   # 文件上传（头像）配置
   upload:
     # 相对项目根目录，运行时解析为绝对路径；通过 /uploads/** 静态访问
