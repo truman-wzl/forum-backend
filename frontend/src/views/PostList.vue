@@ -27,7 +27,15 @@
         </div>
         <div class="post-summary">{{ summarize(p.content) }}</div>
         <div class="post-meta">
-          <el-tag size="small" type="info">{{ p.categoryName || '未分类' }}</el-tag>
+          <el-tag
+            v-if="p.groupId"
+            size="small"
+            class="group-tag"
+            @click.stop="goGroup(p.groupId)"
+          >
+            {{ p.groupName }}
+          </el-tag>
+          <el-tag v-else size="small" type="info">{{ p.categoryName || '未分类' }}</el-tag>
           <span class="author" @click.stop="goUser(p.authorId)">
             <el-avatar :size="20" :src="p.authorAvatar">{{ p.authorNickname?.[0] }}</el-avatar>
             {{ p.authorNickname }}
@@ -110,6 +118,10 @@ function goUser(id) {
   if (id) router.push(`/users/${id}`)
 }
 
+function goGroup(id) {
+  if (id) router.push(`/groups/${id}`)
+}
+
 onMounted(async () => {
   categories.value = await listCategories()
   load()
@@ -163,6 +175,9 @@ watch(
 }
 .author:hover {
   color: var(--el-color-primary);
+}
+.group-tag {
+  cursor: pointer;
 }
 .stats {
   margin-left: auto;

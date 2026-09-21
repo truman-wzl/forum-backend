@@ -7,7 +7,15 @@
     <el-card v-if="post" class="post-card">
       <h1 class="title">{{ post.title }}</h1>
       <div class="meta">
-        <el-tag size="small" type="info">{{ post.categoryName || '未分类' }}</el-tag>
+        <el-tag
+          v-if="post.groupId"
+          size="small"
+          class="group-tag"
+          @click="goGroup(post.groupId)"
+        >
+          {{ post.groupName }} › {{ post.boardName }}
+        </el-tag>
+        <el-tag v-else size="small" type="info">{{ post.categoryName || '未分类' }}</el-tag>
         <span class="author" @click="goUser(post.authorId)">
           <el-avatar :size="24" :src="post.authorAvatar">{{ post.authorNickname?.[0] }}</el-avatar>
           {{ post.authorNickname }}
@@ -160,6 +168,10 @@ function goUser(id) {
   if (id) router.push(`/users/${id}`)
 }
 
+function goGroup(id) {
+  if (id) router.push(`/groups/${id}`)
+}
+
 async function onFollowAuthor() {
   followLoading.value = true
   try {
@@ -271,6 +283,9 @@ onMounted(load)
 }
 .author:hover {
   color: var(--el-color-primary);
+}
+.group-tag {
+  cursor: pointer;
 }
 .content {
   white-space: pre-wrap;

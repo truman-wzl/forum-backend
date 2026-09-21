@@ -1,7 +1,6 @@
 package com.forum.forumbackend.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -26,6 +25,12 @@ public class PostCreateRequest {
     @Size(max = 255, message = "视频地址过长")
     private String videoUrl;
 
-    @NotNull(message = "请选择分类")
+    /** 分类ID（广场帖必填，吧帖不传；由 PostService 分支校验） */
     private Long categoryId;
+
+    /** 吧ID（可选；传了即为吧帖，需同时传 boardId） */
+    private Long groupId;
+
+    /** 吧内板块ID（吧帖必填，且必须属于 groupId） */
+    private Long boardId;
 }

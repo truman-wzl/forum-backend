@@ -12,6 +12,8 @@ const routes = [
       { path: '', redirect: '/posts' },
       { path: 'posts', name: 'posts', component: () => import('@/views/PostList.vue') },
       { path: 'posts/:id', name: 'post-detail', component: () => import('@/views/PostDetail.vue') },
+      { path: 'groups', name: 'groups', component: () => import('@/views/GroupSquare.vue') },
+      { path: 'groups/:id', name: 'group-detail', component: () => import('@/views/GroupDetail.vue') },
       { path: 'users/:id', name: 'user-home', component: () => import('@/views/UserHome.vue') },
       { path: 'create', name: 'create', component: () => import('@/views/PostCreate.vue') },
       {

@@ -30,6 +30,12 @@ public class Post {
 
     private Long categoryId;
 
+    /** 所属吧ID（吧帖必填，广场帖为 null） */
+    private Long groupId;
+
+    /** 所属吧内板块ID（吧帖必填） */
+    private Long boardId;
+
     private Long authorId;
 
     private Integer likeCount;
@@ -47,6 +53,14 @@ public class Post {
 
     @TableField(exist = false)
     private String categoryName;
+
+    /** 吧帖所属吧名 */
+    @TableField(exist = false)
+    private String groupName;
+
+    /** 吧帖所属板块名 */
+    @TableField(exist = false)
+    private String boardName;
 
     @TableField(exist = false)
     private String authorNickname;

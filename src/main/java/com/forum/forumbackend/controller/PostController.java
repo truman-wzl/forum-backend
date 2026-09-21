@@ -32,15 +32,17 @@ public class PostController {
         return ApiResult.ok("发布成功", postService.createPost(request));
     }
 
-    /** 分页帖子列表，支持分类筛选、标题搜索、按作者过滤（用户主页用） */
+    /** 分页帖子列表，支持分类/吧/板块筛选、标题搜索、按作者过滤（用户主页用） */
     @GetMapping
     public ApiResult<IPage<Post>> listPosts(
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "10") long size,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Long authorId) {
-        return ApiResult.ok(postService.listPosts(page, size, categoryId, keyword, authorId));
+            @RequestParam(required = false) Long authorId,
+            @RequestParam(required = false) Long groupId,
+            @RequestParam(required = false) Long boardId) {
+        return ApiResult.ok(postService.listPosts(page, size, categoryId, keyword, authorId, groupId, boardId));
     }
 
     /** 全部分类（字面量路径优先于 /{id}） */
@@ -70,7 +72,7 @@ public class PostController {
         return ApiResult.ok(postService.getPostDetail(id));
     }
 
-    /** 删除帖子（作者或管理员） */
+    /** 删除帖子（作者、管理员，吧帖还支持吧主/小吧主） */
     @DeleteMapping("/{id}")
     public ApiResult<Void> deletePost(@PathVariable Long id) {
         postService.deletePost(id);

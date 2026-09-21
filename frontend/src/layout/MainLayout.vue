@@ -58,6 +58,9 @@
           <el-menu-item index="/posts">
             <el-icon><List /></el-icon><span>全部帖子</span>
           </el-menu-item>
+          <el-menu-item index="/groups">
+            <el-icon><Compass /></el-icon><span>吧广场</span>
+          </el-menu-item>
           <el-menu-item index="/create">
             <el-icon><EditPen /></el-icon><span>发布帖子</span>
           </el-menu-item>
@@ -114,10 +117,12 @@ async function onAvatarFileChange(e) {
   }
 }
 
-// 帖子详情等子路由时，高亮“全部帖子”
-const activeMenu = computed(() =>
-  route.path.startsWith('/posts') ? '/posts' : route.path
-)
+// 帖子/吧详情等子路由时，高亮对应一级菜单
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/posts')) return '/posts'
+  if (route.path.startsWith('/groups')) return '/groups'
+  return route.path
+})
 
 function onSearch() {
   router.push({ path: '/posts', query: keyword.value ? { keyword: keyword.value } : {} })

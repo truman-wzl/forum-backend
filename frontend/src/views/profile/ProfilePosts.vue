@@ -13,7 +13,8 @@
         </div>
         <div class="post-summary" @click="goDetail(p.id)">{{ summarize(p.content) }}</div>
         <div class="post-meta">
-          <el-tag size="small" type="info">{{ p.categoryName || '未分类' }}</el-tag>
+          <el-tag v-if="p.groupId" size="small">{{ p.groupName }}</el-tag>
+          <el-tag v-else size="small" type="info">{{ p.categoryName || '未分类' }}</el-tag>
           <span class="text-muted">{{ fmt(p.createdAt) }}</span>
           <span class="stats">
             <span><el-icon><Star /></el-icon> {{ p.likeCount }}</span>

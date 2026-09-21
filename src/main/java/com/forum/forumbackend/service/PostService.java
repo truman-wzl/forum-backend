@@ -10,11 +10,15 @@ import com.forum.forumbackend.dto.CommentCreateRequest;
 import com.forum.forumbackend.dto.PostCreateRequest;
 import com.forum.forumbackend.entity.Category;
 import com.forum.forumbackend.entity.Comment;
+import com.forum.forumbackend.entity.Group;
+import com.forum.forumbackend.entity.GroupBoard;
 import com.forum.forumbackend.entity.Like;
 import com.forum.forumbackend.entity.Post;
 import com.forum.forumbackend.entity.User;
 import com.forum.forumbackend.mapper.CategoryMapper;
 import com.forum.forumbackend.mapper.CommentMapper;
+import com.forum.forumbackend.mapper.GroupBoardMapper;
+import com.forum.forumbackend.mapper.GroupMapper;
 import com.forum.forumbackend.mapper.LikeMapper;
 import com.forum.forumbackend.mapper.PostMapper;
 import com.forum.forumbackend.mapper.UserMapper;
@@ -35,7 +39,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 帖子业务：发帖、列表、详情、删除、评论（一级嵌套）、点赞（一人一赞）、分类。
+ * 帖子业务：发帖（广场帖/吧帖）、列表、详情、删除、评论（一级嵌套）、点赞（一人一赞）、分类。
  */
 @Service
 @RequiredArgsConstructor
@@ -50,6 +54,9 @@ public class PostService {
     private final CategoryMapper categoryMapper;
     private final UserMapper userMapper;
     private final FollowService followService;
+    private final GroupMapper groupMapper;
+    private final GroupBoardMapper groupBoardMapper;
+    private final GroupService groupService;
 
     @Value("${forum.upload.dir}")
     private String uploadDir;
@@ -62,15 +69,31 @@ public class PostService {
     @Transactional(rollbackFor = Exception.class)
     public Post createPost(PostCreateRequest req) {
         LoginUser current = UserContext.require();
-        if (categoryMapper.selectById(req.getCategoryId()) == null) {
-            throw new BusinessException(400, "所选分类不存在");
-        }
         Post post = new Post();
         post.setTitle(req.getTitle());
         post.setContent(req.getContent());
         post.setImageUrl(StringUtils.hasText(req.getImageUrl()) ? req.getImageUrl().trim() : null);
         post.setVideoUrl(StringUtils.hasText(req.getVideoUrl()) ? req.getVideoUrl().trim() : null);
-        post.setCategoryId(req.getCategoryId());
+        if (req.getGroupId() != null) {
+            // 吧帖：吧存在、板块归属正确、发帖人是吧成员；不占用全局分类
+            if (req.getBoardId() == null) {
+                throw new BusinessException(400, "请选择吧内板块");
+            }
+            groupService.getNormal(req.getGroupId());
+            GroupBoard board = groupService.getBoardInGroup(req.getGroupId(), req.getBoardId());
+            groupService.requireMember(req.getGroupId(), current.getUserId());
+            post.setGroupId(req.getGroupId());
+            post.setBoardId(board.getId());
+        } else {
+            // 广场帖：维持原有全局分类校验
+            if (req.getCategoryId() == null) {
+                throw new BusinessException(400, "请选择分类");
+            }
+            if (categoryMapper.selectById(req.getCategoryId()) == null) {
+                throw new BusinessException(400, "所选分类不存在");
+            }
+            post.setCategoryId(req.getCategoryId());
+        }
         post.setAuthorId(current.getUserId());
         post.setLikeCount(0);
         post.setCommentCount(0);
@@ -85,12 +108,20 @@ public class PostService {
     }
 
     public IPage<Post> listPosts(long current, long size, Long categoryId, String keyword, Long authorId) {
+        return listPosts(current, size, categoryId, keyword, authorId, null, null);
+    }
+
+    /** 分页帖子列表，支持分类/吧/板块过滤、标题搜索、按作者过滤 */
+    public IPage<Post> listPosts(long current, long size, Long categoryId, String keyword,
+                                 Long authorId, Long groupId, Long boardId) {
         Long userId = UserContext.userId();
         Page<Post> page = new Page<>(current, size);
         IPage<Post> result = postMapper.selectPage(page, Wrappers.<Post>lambdaQuery()
                 .eq(Post::getStatus, NORMAL)
                 .eq(categoryId != null, Post::getCategoryId, categoryId)
                 .eq(authorId != null, Post::getAuthorId, authorId)
+                .eq(groupId != null, Post::getGroupId, groupId)
+                .eq(boardId != null, Post::getBoardId, boardId)
                 .like(StringUtils.hasText(keyword), Post::getTitle, keyword)
                 .orderByDesc(Post::getCreatedAt));
         result.setRecords(fillPosts(result.getRecords(), userId));
@@ -125,7 +156,8 @@ public class PostService {
         if (post == null || DELETED.equals(post.getStatus())) {
             throw new BusinessException(404, "帖子不存在或已删除");
         }
-        if (!current.isAdmin() && !current.getUserId().equals(post.getAuthorId())) {
+        if (!current.isAdmin() && !current.getUserId().equals(post.getAuthorId())
+                && !(post.getGroupId() != null && groupService.isModerator(post.getGroupId(), current.getUserId()))) {
             throw new BusinessException(403, "只能删除自己发布的帖子");
         }
         post.setStatus(DELETED);
@@ -299,9 +331,22 @@ public class PostService {
             return new ArrayList<>();
         }
         Map<Long, User> userMap = mapUsers(posts.stream().map(Post::getAuthorId).collect(Collectors.toSet()));
-        Map<Long, Category> catMap = categoryMapper.selectList(Wrappers.<Category>lambdaQuery()
-                        .in(Category::getId, posts.stream().map(Post::getCategoryId).collect(Collectors.toSet())))
+        Set<Long> categoryIds = posts.stream().map(Post::getCategoryId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, Category> catMap = categoryIds.isEmpty() ? Collections.emptyMap()
+                : categoryMapper.selectList(Wrappers.<Category>lambdaQuery().in(Category::getId, categoryIds))
                 .stream().collect(Collectors.toMap(Category::getId, Function.identity()));
+        // 吧帖回填吧名/板块名
+        Set<Long> groupIds = posts.stream().map(Post::getGroupId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, Group> groupMap = groupIds.isEmpty() ? Collections.emptyMap()
+                : groupMapper.selectList(Wrappers.<Group>lambdaQuery().in(Group::getId, groupIds))
+                .stream().collect(Collectors.toMap(Group::getId, Function.identity()));
+        Set<Long> boardIds = posts.stream().map(Post::getBoardId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, GroupBoard> boardMap = boardIds.isEmpty() ? Collections.emptyMap()
+                : groupBoardMapper.selectList(Wrappers.<GroupBoard>lambdaQuery().in(GroupBoard::getId, boardIds))
+                .stream().collect(Collectors.toMap(GroupBoard::getId, Function.identity()));
         Set<Long> likedIds = userId == null ? Collections.emptySet()
                 : likeMapper.selectList(Wrappers.<Like>lambdaQuery()
                         .eq(Like::getUserId, userId)
@@ -315,6 +360,14 @@ public class PostService {
             Category c = catMap.get(p.getCategoryId());
             if (c != null) {
                 p.setCategoryName(c.getName());
+            }
+            Group g = groupMap.get(p.getGroupId());
+            if (g != null) {
+                p.setGroupName(g.getName());
+            }
+            GroupBoard b = boardMap.get(p.getBoardId());
+            if (b != null) {
+                p.setBoardName(b.getName());
             }
             User author = userMap.get(p.getAuthorId());
             if (author != null) {

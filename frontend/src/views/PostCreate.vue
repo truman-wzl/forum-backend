@@ -8,14 +8,42 @@
       </template>
 
       <el-form :model="form" :rules="rules" ref="formRef" label-position="top">
+        <el-form-item label="发布到">
+          <el-radio-group v-model="targetType" @change="onTargetTypeChange">
+            <el-radio-button value="plaza">广场（全局分类）</el-radio-button>
+            <el-radio-button value="group">吧内（我加入的吧）</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
         <el-form-item label="标题" prop="title">
           <el-input v-model="form.title" placeholder="给帖子起个标题" maxlength="100" show-word-limit />
         </el-form-item>
-        <el-form-item label="分类" prop="categoryId">
+        <el-form-item v-if="targetType === 'plaza'" label="分类" prop="categoryId">
           <el-select v-model="form.categoryId" placeholder="选择分类" style="width: 200px">
             <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
+        <template v-else>
+          <el-form-item label="吧" prop="groupId">
+            <div class="group-pick">
+              <el-select
+                v-model="form.groupId"
+                placeholder="选择要发到的吧"
+                style="width: 220px"
+                @change="onGroupChange"
+              >
+                <el-option v-for="g in myGroups" :key="g.id" :label="g.name" :value="g.id" />
+              </el-select>
+              <el-button v-if="!myGroups.length" link type="primary" @click="router.push('/groups')">
+                你还没加入任何吧，去吧广场看看？
+              </el-button>
+            </div>
+          </el-form-item>
+          <el-form-item label="板块" prop="boardId">
+            <el-select v-model="form.boardId" placeholder="选择板块" style="width: 200px" :disabled="!form.groupId">
+              <el-option v-for="b in groupBoards" :key="b.id" :label="b.name" :value="b.id" />
+            </el-select>
+          </el-form-item>
+        </template>
         <el-form-item label="正文" prop="content">
           <el-input v-model="form.content" type="textarea" :rows="8" placeholder="写点有意思的内容…" />
         </el-form-item>
@@ -101,25 +129,55 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { EditPen, MagicStick, Picture, VideoCamera, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { createPost, listCategories, uploadMedia } from '@/api/post'
+import { listMyGroups, getGroup } from '@/api/group'
 import { assist, genImage } from '@/api/agent'
 import { useDraftStore } from '@/stores/draft'
 
+const route = useRoute()
 const router = useRouter()
 const formRef = ref()
 const categories = ref([])
 const submitting = ref(false)
 const draftStore = useDraftStore()
 
-const form = reactive({ title: '', content: '', categoryId: null, imageUrl: '', videoUrl: '' })
-const rules = {
+// 发布目标：plaza=广场帖（全局分类），group=吧帖（吧+板块）
+const targetType = ref('plaza')
+const myGroups = ref([])
+const groupBoards = ref([])
+
+const form = reactive({
+  title: '', content: '', categoryId: null, groupId: null, boardId: null, imageUrl: '', videoUrl: ''
+})
+// 动态校验：广场帖必选分类，吧帖必选吧和板块
+const rules = computed(() => ({
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   content: [{ required: true, message: '请输入正文', trigger: 'blur' }],
-  categoryId: [{ required: true, message: '请选择分类', trigger: 'change' }]
+  categoryId: targetType.value === 'plaza'
+    ? [{ required: true, message: '请选择分类', trigger: 'change' }]
+    : [],
+  groupId: targetType.value === 'group'
+    ? [{ required: true, message: '请选择要发到的吧', trigger: 'change' }]
+    : [],
+  boardId: targetType.value === 'group'
+    ? [{ required: true, message: '请选择板块', trigger: 'change' }]
+    : []
+}))
+
+function onTargetTypeChange() {
+  formRef.value?.clearValidate(['categoryId', 'groupId', 'boardId'])
+}
+
+async function onGroupChange(groupId) {
+  form.boardId = null
+  groupBoards.value = []
+  if (!groupId) return
+  const detail = await getGroup(groupId)
+  groupBoards.value = detail.boards || []
 }
 
 // AI 帮写
@@ -219,7 +277,23 @@ async function onSubmit() {
   await formRef.value.validate()
   submitting.value = true
   try {
-    const post = await createPost({ ...form })
+    const payload = targetType.value === 'group'
+      ? {
+          title: form.title,
+          content: form.content,
+          imageUrl: form.imageUrl || undefined,
+          videoUrl: form.videoUrl || undefined,
+          groupId: form.groupId,
+          boardId: form.boardId
+        }
+      : {
+          title: form.title,
+          content: form.content,
+          imageUrl: form.imageUrl || undefined,
+          videoUrl: form.videoUrl || undefined,
+          categoryId: form.categoryId
+        }
+    const post = await createPost(payload)
     ElMessage.success('发布成功')
     router.push(`/posts/${post.id}`)
   } finally {
@@ -229,6 +303,14 @@ async function onSubmit() {
 
 onMounted(async () => {
   categories.value = await listCategories()
+  myGroups.value = await listMyGroups()
+  // 从吧主页「发帖」带 groupId 过来：自动切到吧内模式并选中
+  const presetGroupId = Number(route.query.groupId)
+  if (presetGroupId && myGroups.value.some((g) => g.id === presetGroupId)) {
+    targetType.value = 'group'
+    form.groupId = presetGroupId
+    await onGroupChange(presetGroupId)
+  }
   // 若从 AI 助手带了草稿过来：预填标题/正文，并按分类名匹配到真实 categoryId
   const d = draftStore.consume()
   if (d) {
@@ -266,6 +348,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.group-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .media-tip {
   font-size: 12px;

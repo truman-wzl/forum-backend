@@ -51,6 +51,24 @@
           </div>
         </el-tab-pane>
 
+        <el-tab-pane :label="`${profile?.self ? '我的吧' : 'TA的吧'} ${groups.length}`" name="groups">
+          <div class="list">
+            <el-empty v-if="!groups.length" :description="profile?.self ? '还没有加入任何吧~' : 'TA 还没有加入任何吧~'" />
+            <div v-for="g in groups" :key="g.id" class="group-row" @click="$router.push(`/groups/${g.id}`)">
+              <el-avatar :size="42" :src="g.avatarUrl">{{ g.name?.[0] }}</el-avatar>
+              <div class="group-main">
+                <div class="group-name">
+                  {{ g.name }}
+                  <el-tag v-if="g.myRole === 'OWNER'" size="small" type="danger" effect="plain">吧主</el-tag>
+                  <el-tag v-else-if="g.joined" size="small" type="success" effect="plain">已加入</el-tag>
+                </div>
+                <div class="group-desc">{{ g.description || '这个吧还没有简介' }}</div>
+              </div>
+              <div class="group-meta">{{ g.memberCount }} 吧友 · {{ g.boardCount }} 板块</div>
+            </div>
+          </div>
+        </el-tab-pane>
+
         <el-tab-pane :label="`粉丝 ${profile?.followerCount ?? 0}`" name="followers">
           <UserList :items="followers" empty="还没有粉丝~" @refresh="refreshProfile" />
         </el-tab-pane>
@@ -70,6 +88,7 @@ import { EditPen, Star, ChatLineSquare } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getUserProfile, toggleFollow, listFollowers, listFollowing } from '@/api/user'
 import { listPosts } from '@/api/post'
+import { listMyGroups } from '@/api/group'
 import UserList from '@/components/UserList.vue'
 
 const route = useRoute()
@@ -81,6 +100,7 @@ const followLoading = ref(false)
 const profile = ref(null)
 const tab = ref('posts')
 const posts = ref([])
+const groups = ref([])
 const followers = ref([])
 const following = ref([])
 
@@ -100,6 +120,10 @@ async function loadPosts() {
   } finally {
     postsLoading.value = false
   }
+}
+
+async function loadGroups() {
+  groups.value = await listMyGroups({ userId: uid })
 }
 
 async function loadFollowers() {
@@ -135,7 +159,7 @@ async function initAll() {
   try {
     await refreshProfile()
     tab.value = 'posts'
-    await Promise.all([loadPosts(), loadFollowers(), loadFollowing()])
+    await Promise.all([loadPosts(), loadGroups(), loadFollowers(), loadFollowing()])
   } finally {
     loading.value = false
   }
@@ -150,6 +174,7 @@ watch(() => route.params.id, (nv) => {
     followers.value = []
     following.value = []
     posts.value = []
+    groups.value = []
     initAll()
   }
 })
@@ -232,5 +257,43 @@ watch(() => route.params.id, (nv) => {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.group-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  cursor: pointer;
+}
+.group-row:last-child {
+  border-bottom: none;
+}
+.group-row:hover {
+  background: var(--el-fill-color-light);
+}
+.group-main {
+  flex: 1;
+  min-width: 0;
+}
+.group-name {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.group-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-meta {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
 }
 </style>
