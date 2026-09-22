@@ -109,7 +109,7 @@ const intro = useIntroStore()
 
 const appVersion = 'V1.0'
 const versionDesc = '吉智论坛 · 校园智慧社区'
-const author = '鸣川拓野'
+const author = '吉智论坛'
 const year = new Date().getFullYear()
 
 const tab = ref('login')
