@@ -1,9 +1,43 @@
 <template>
   <el-container class="layout">
     <el-header class="header">
-      <div class="brand" @click="router.push('/posts')">
-        <el-icon :size="22"><ChatDotRound /></el-icon>
-        <span>吉智论坛</span>
+      <div class="brand" @click="router.push('/posts')" title="吉智论坛 · 校园智慧社区">
+        <!-- 品牌徽章：外圈旋转光环，悬停时云开日出（呼应登录转场动画） -->
+        <div class="badge-ring">
+          <svg class="badge" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id="brandBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5aa2ff" />
+                <stop offset="1" stop-color="#2f6fe0" />
+              </linearGradient>
+              <radialGradient id="brandSun" cx="0.5" cy="0.5" r="0.6">
+                <stop offset="0" stop-color="#fff7d6" />
+                <stop offset="1" stop-color="#ffd85e" />
+              </radialGradient>
+            </defs>
+            <rect x="1" y="1" width="34" height="34" rx="9" fill="url(#brandBg)" />
+            <!-- 阳光射线：默认隐藏，悬停浮现 -->
+            <g class="rays" stroke="#ffe58a" stroke-width="1.6" stroke-linecap="round">
+              <line x1="18" y1="7.2" x2="18" y2="4.6" />
+              <line x1="24.2" y1="9.4" x2="26.1" y2="7.5" />
+              <line x1="11.8" y1="9.4" x2="9.9" y2="7.5" />
+              <line x1="25.8" y1="14.6" x2="28.4" y2="14.1" />
+              <line x1="10.2" y1="14.6" x2="7.6" y2="14.1" />
+            </g>
+            <!-- 太阳（拨云见日的主角） -->
+            <circle class="sun" cx="18" cy="13.6" r="5.2" fill="url(#brandSun)" />
+            <!-- 云层 -->
+            <g class="cloud" fill="#ffffff">
+              <circle cx="16.4" cy="20.4" r="4.4" />
+              <ellipse cx="13.4" cy="23.4" rx="6" ry="4" />
+              <ellipse cx="21.6" cy="23.2" rx="6.6" ry="4.4" />
+            </g>
+          </svg>
+        </div>
+        <div class="wordmark">
+          <p class="name"><b>吉智</b><span>论坛</span></p>
+          <p class="tagline">校园智慧社区</p>
+        </div>
       </div>
 
       <div class="search">
@@ -150,12 +184,88 @@ function onLogout() {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--el-color-primary);
+  gap: 11px;
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
+}
+/* 旋转光环：conic 渐变伪元素，徽章盖住中心后只露出外圈 */
+.badge-ring {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.badge-ring::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 13px;
+  background: conic-gradient(from 0deg, transparent 0 28%, #4da3ff 44%, #8fe3ff 54%, #4da3ff 62%, transparent 76% 100%);
+  animation: brand-spin 7s linear infinite;
+  opacity: 0.75;
+}
+.badge {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(47, 111, 224, 0.35);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.brand:hover .badge {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(47, 111, 224, 0.45);
+}
+/* 拨云见日微动效：悬停时云滑开、太阳升起、射线浮现 */
+.sun,
+.rays,
+.cloud {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.55s ease, opacity 0.55s ease;
+}
+.brand:hover .cloud {
+  transform: translate(7.5px, 2px);
+  opacity: 0.12;
+}
+.brand:hover .sun {
+  transform: translateY(-1.6px) scale(1.12);
+}
+.rays {
+  opacity: 0;
+}
+.brand:hover .rays {
+  opacity: 1;
+}
+@keyframes brand-spin {
+  to { transform: rotate(360deg); }
+}
+.wordmark .name {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+}
+.name b {
+  font-weight: 800;
+  background: linear-gradient(92deg, #3f8cff, #5ec8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.name span {
+  font-weight: 600;
+  margin-left: 2px;
+  color: var(--el-text-color-primary);
+}
+.tagline {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 3.5px;
+  color: var(--el-text-color-secondary);
 }
 .search {
   flex: 1;
