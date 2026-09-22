@@ -106,7 +106,7 @@ const userStore = useUserStore()
 const intro = useIntroStore()
 
 // 登录页底部版本与版权信息（以后改版/改描述只需改这里）
-const appVersion = 'v1.0.0'
+const appVersion = 'V1.0'
 const versionDesc = '吉智论坛 · 校园智慧社区'
 const author = '鸣川拓野'
 const year = new Date().getFullYear()
