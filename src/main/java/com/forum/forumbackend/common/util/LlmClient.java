@@ -17,34 +17,22 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 大模型客户端：Java HttpClient 调用 OpenAI 兼容 Chat Completions 接口。
- */
 @Slf4j
 @Component
 public class LlmClient {
-
     @Value("${forum.agent.base-url}")
     private String baseUrl;
-
     @Value("${forum.agent.api-key:}")
     private String apiKey;
-
     @Value("${forum.agent.model:gpt-4o-mini}")
     private String model;
-
     @Value("${forum.agent.timeout:30000}")
     private long timeout;
-
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .build();
-
-    /**
-     * 发起一次对话补全（单轮：system + user）。内部转调多轮版本。
-     */
     public String chat(String systemPrompt, String userPrompt) {
         List<Map<String, String>> messages = new java.util.ArrayList<>();
         if (StringUtils.hasText(systemPrompt)) {
@@ -53,10 +41,6 @@ public class LlmClient {
         messages.add(Map.of("role", "user", "content", userPrompt));
         return chat(messages);
     }
-
-    /**
-     * 发起一次多轮对话补全：messages 为完整的 role/content 列表（含可选 system 首条）。
-     */
     public String chat(List<Map<String, String>> messages) {
         if (!StringUtils.hasText(apiKey)) {
             throw new BusinessException("未配置大模型 API Key，请设置 forum.agent.api-key 或环境变量 FORUM_AGENT_API_KEY");
@@ -69,7 +53,6 @@ public class LlmClient {
                 arr.addObject().put("role", m.get("role")).put("content", m.get("content"));
             }
             body.put("temperature", 0.7);
-
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl))
                     .timeout(Duration.ofMillis(timeout))
@@ -77,7 +60,6 @@ public class LlmClient {
                     .header("Authorization", "Bearer " + apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                     .build();
-
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 log.error("大模型返回状态码 {}: {}", response.statusCode(), response.body());

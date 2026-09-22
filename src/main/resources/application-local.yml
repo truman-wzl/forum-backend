@@ -1,14 +1,8 @@
-# 本地私密配置（邮箱授权码、大模型 API Key 等）。本仓库为 GitHub Private，故意纳入跟踪以便换机快速恢复（见 .gitignore 说明）；若将来转公开需先移除密钥。
-# 若换机器或文件缺失，请重新填写，或在 application.yml 对应项配置环境变量 FORUM_MAIL_USERNAME / FORUM_MAIL_AUTH_CODE。
 spring:
   mail:
     username: 2017934282@qq.com
     password: pdofmxnqkeddbigh
 
-# 通义千问 Agent（阿里云百炼「专属部署 / MaaS」端点，OpenAI 兼容模式）。
-# base-url 与 api-key 都放这里：主文件 application.yml 故意不声明这两个键，
-# 否则会被主文件的占位符默认值覆盖（config.import 优先级坑）。
-# ⚠ 本文件会随私有仓库提交；若将来转公开，务必先在此轮换/删除 key。
 forum:
   agent:
     base-url: https://ws-1uxhmlxi63q73pva.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions

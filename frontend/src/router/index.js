@@ -7,7 +7,7 @@ const routes = [
   {
     path: '/',
     component: MainLayout,
-    meta: { requiresAuth: true }, // 主布局下所有页面都需登录
+    meta: { requiresAuth: true },
     children: [
       { path: '', redirect: '/posts' },
       { path: 'posts', name: 'posts', component: () => import('@/views/PostList.vue') },
@@ -38,11 +38,9 @@ const router = createRouter({
   routes
 })
 
-// 全局前置守卫：登录 / 管理员权限校验
 router.beforeEach((to) => {
   const token = localStorage.getItem('forum_token')
   const user = JSON.parse(localStorage.getItem('forum_user') || 'null')
-  // 已登录还去登录页，直接送回帖子列表
   if (to.path === '/login' && token) {
     return { path: '/posts' }
   }

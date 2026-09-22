@@ -2,7 +2,6 @@ $ErrorActionPreference = 'SilentlyContinue'
 $root = 'D:\Dev\projects\forum-backend'
 
 function Test-Port($port) {
-  # Independent of IPv4/IPv6: treat the port as ready as long as it is LISTENing.
   $l = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
   return [bool]$l
 }
@@ -28,8 +27,6 @@ Write-Host '        JiZhi Forum  starting, please wait' -ForegroundColor Cyan
 Write-Host '  ==========================================' -ForegroundColor Cyan
 Write-Host ''
 
-# 1) Start frontend first: Vite is ready in seconds, so the page can open fast;
-#    the resource-heavy backend Maven runs after it to avoid stealing CPU on cold start.
 if (Test-Port 5173) {
   Write-Host '  [1/3] Frontend already running (port 5173)' -ForegroundColor Green
 } else {
@@ -38,8 +35,6 @@ if (Test-Port 5173) {
   Start-Process cmd -WindowStyle Minimized -ArgumentList '/k', $feCmd
 }
 
-# 2) Start backend after (first run compiles and is slower); it warms up in its own
-#    forum-backend window and never blocks opening the page.
 if (Test-Port 8080) {
   Write-Host '  [2/3] Backend already running (port 8080)' -ForegroundColor Green
 } else {
@@ -48,8 +43,6 @@ if (Test-Port 8080) {
   Start-Process cmd -WindowStyle Minimized -ArgumentList '/k', $beCmd
 }
 
-# 3) Open the browser as soon as the frontend is ready; allow generous cold-start time
-#    (up to 90s) and never wait on the backend here.
 Write-Host '  [3/3] Opening forum page (browser pops up once frontend is ready)...' -ForegroundColor Gray
 $okFront = Wait-Port 5173 'Starting frontend Vite' 90
 

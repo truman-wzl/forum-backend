@@ -13,26 +13,18 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
-/**
- * JWT 工具类。
- */
 @Slf4j
 @Component
 public class JwtUtil {
-
     @Value("${forum.jwt.secret}")
     private String secret;
-
     @Value("${forum.jwt.expiration:86400000}")
     private long expiration;
-
     @Value("${forum.jwt.prefix:Bearer }")
     private String prefix;
-
     private SecretKey key() {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
-
     public String generate(LoginUser user) {
         Date now = new Date();
         return Jwts.builder()
@@ -44,8 +36,6 @@ public class JwtUtil {
                 .signWith(key())
                 .compact();
     }
-
-    /** 解析 Token，非法/过期返回 null。 */
     public LoginUser parse(String token) {
         if (token == null || token.isBlank()) {
             return null;
@@ -61,8 +51,6 @@ public class JwtUtil {
             return null;
         }
     }
-
-    /** 从 Authorization 头剥离前缀。 */
     public String resolve(String headerValue) {
         if (headerValue == null || headerValue.isBlank()) {
             return null;

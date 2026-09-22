@@ -27,6 +27,8 @@
 </template>
 
 <script setup>
+
+
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -62,9 +64,13 @@ async function onToggle(u) {
     busy.value = 0
   }
 }
+
+
 </script>
 
 <style scoped>
+
+
 .u-row {
   display: flex;
   align-items: center;
@@ -96,4 +102,6 @@ async function onToggle(u) {
   margin-right: 2px;
   color: var(--el-text-color-regular);
 }
+
+
 </style>

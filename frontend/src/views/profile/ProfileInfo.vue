@@ -99,6 +99,8 @@
 </template>
 
 <script setup>
+
+
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { Postcard, EditPen, Message, Key, Lock } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
@@ -109,7 +111,6 @@ const userStore = useUserStore()
 const user = computed(() => userStore.user)
 const avatarInput = ref(null)
 
-// 修改昵称
 const nicknameDialogVisible = ref(false)
 const nicknameInput = ref('')
 const nicknameSaving = ref(false)
@@ -136,16 +137,13 @@ async function onSaveNickname() {
     ElMessage.success('昵称修改成功')
     nicknameDialogVisible.value = false
   } catch {
-    // request.js 拦截器已提示错误信息
   } finally {
     nicknameSaving.value = false
   }
 }
 
-// 头像地址：/uploads/xxx 走 vite 代理，直接拼给 img 即可
 const avatarSrc = computed(() => user.value?.avatarUrl || undefined)
 
-// 修改密码
 const passwordDialogVisible = ref(false)
 const passwordSaving = ref(false)
 const pwdForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
@@ -180,13 +178,11 @@ async function onSavePassword() {
     ElMessage.success('密码修改成功')
     passwordDialogVisible.value = false
   } catch {
-    // 拦截器已提示
   } finally {
     passwordSaving.value = false
   }
 }
 
-// 绑定/换绑邮箱
 const emailDialogVisible = ref(false)
 const emailInput = ref('')
 const emailCode = ref('')
@@ -223,7 +219,6 @@ async function onSendEmailCode() {
     ElMessage.success('验证码已发送到新邮箱，请查收')
     startEmailCountdown()
   } catch {
-    // 拦截器已提示
   } finally {
     emailSending.value = false
   }
@@ -250,20 +245,17 @@ async function onSaveEmail() {
     ElMessage.success('邮箱绑定成功')
     emailDialogVisible.value = false
   } catch {
-    // 拦截器已提示
   } finally {
     emailSaving.value = false
   }
 }
 
 onMounted(async () => {
-  // 拉一次最新资料，保证信息是最新的
   if (user.value?.id) {
     try {
       const fresh = await getUser(user.value.id)
       userStore.setUser(fresh)
     } catch {
-      // 网络异常时继续用本地缓存展示
     }
   }
 })
@@ -274,7 +266,7 @@ function triggerAvatarPick() {
 
 async function onAvatarFileChange(e) {
   const file = e.target.files?.[0]
-  e.target.value = '' // 重置，允许重复选择同一文件
+  e.target.value = ''
   if (!file) return
   if (file.size > 5 * 1024 * 1024) {
     ElMessage.error('图片不能超过 5MB')
@@ -285,12 +277,15 @@ async function onAvatarFileChange(e) {
     userStore.setUser(updated)
     ElMessage.success('头像更新成功')
   } catch {
-    // request.js 拦截器已提示错误信息
   }
 }
+
+
 </script>
 
 <style scoped>
+
+
 .profile {
   max-width: 560px;
   margin: 0 auto;
@@ -326,4 +321,6 @@ async function onAvatarFileChange(e) {
 .code-row .el-input {
   flex: 1;
 }
+
+
 </style>

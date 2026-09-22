@@ -1,14 +1,14 @@
 <template>
   <transition name="splash-fade">
     <div v-if="visible" class="splash" @click="skip" aria-hidden="true">
-      <!-- 拨云见日：云后的一轮红日（光晕） -->
+      
       <div class="sun"></div>
 
-      <!-- 两扇“云”，初始合拢铺满全屏，随后向左右滑开 -->
+      
       <div class="cloud cloud-left"></div>
       <div class="cloud cloud-right"></div>
 
-      <!-- 中央品牌：logo + 名称 + 口号 -->
+      
       <div class="brand">
         <img class="logo" src="/app-icon.svg" alt="吉智论坛" />
         <h1 class="name">吉智论坛</h1>
@@ -22,6 +22,8 @@
 </template>
 
 <script setup>
+
+
 import { computed, watch, onBeforeUnmount } from 'vue'
 import { useIntroStore } from '@/stores/intro'
 
@@ -30,7 +32,6 @@ const visible = computed(() => intro.active)
 
 let autoTimer = null
 
-// 每次被触发（active 变 true）时，按动画时间线约 2.9s 后自动收起
 watch(
   () => intro.active,
   (v) => {
@@ -45,20 +46,22 @@ function skip() {
 }
 
 onBeforeUnmount(() => clearTimeout(autoTimer))
+
+
 </script>
 
 <style scoped>
+
+
 .splash {
   position: fixed;
   inset: 0;
   z-index: 9999;
   overflow: hidden;
   cursor: pointer;
-  /* 兜底背景，云滑开后短暂露出的过渡色 */
   background: transparent;
 }
 
-/* 红日：位于两云之下、应用之上，云开时晕染而出 */
 .sun {
   position: absolute;
   top: 50%;
@@ -79,7 +82,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
   animation: sun-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.7s forwards;
 }
 
-/* 两扇云：品牌渐变，合拢时铺满全屏 */
 .cloud {
   position: absolute;
   top: 0;
@@ -99,7 +101,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
   transform: translateX(0);
   animation: part-right 1.1s cubic-bezier(0.76, 0, 0.24, 1) 1.85s forwards;
 }
-/* 云的内侧柔光边缘，强化“云雾”质感 */
 .cloud::after {
   content: '';
   position: absolute;
@@ -116,7 +117,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
   left: -6vw;
 }
 
-/* 中央品牌 */
 .brand {
   position: absolute;
   inset: 0;
@@ -178,7 +178,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
   animation: hint-in 0.6s ease 1.4s forwards;
 }
 
-/* 点击跳过时整块淡出 */
 .splash-fade-leave-active {
   transition: opacity 0.35s ease;
 }
@@ -236,7 +235,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
   }
 }
 
-/* 窄屏适配 */
 @media (max-width: 480px) {
   .name {
     font-size: 26px;
@@ -250,4 +248,6 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
     height: 88px;
   }
 }
+
+
 </style>

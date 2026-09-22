@@ -8,11 +8,11 @@
         </div>
       </template>
 
-      <!-- 消息区 -->
+      
       <div ref="scrollRef" class="messages">
-        <!-- 空状态引导 -->
+        
         <div v-if="!messages.length" class="welcome">
-          <div class="welcome-title">你好，我是吉智论坛的发帖润色助手 👋</div>
+          <div class="welcome-title">你好，我是吉智论坛的发帖润色助手</div>
           <div class="welcome-sub">
             把你的想法或草稿发给我，我会帮你<b>润色纠错、拟标题、选板块、调语气</b>，
             打磨满意后一键带到发帖页。下面这些快捷指令可以直接点：
@@ -33,7 +33,7 @@
         </div>
       </div>
 
-      <!-- 草稿预览卡片 -->
+      
       <div v-if="previewDraft" class="preview">
         <div class="preview-head">
           <el-icon><Document /></el-icon>
@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <!-- 快捷指令 -->
+      
       <div class="chips">
         <el-button
           v-for="c in chips"
@@ -63,7 +63,7 @@
         </el-button>
       </div>
 
-      <!-- 输入区 -->
+      
       <div class="input-area">
         <el-input
           ref="inputRef"
@@ -84,6 +84,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { MagicStick, Delete, Document, Promotion, Position } from '@element-plus/icons-vue'
@@ -94,10 +96,10 @@ import { useDraftStore } from '@/stores/draft'
 const router = useRouter()
 const draftStore = useDraftStore()
 
-const messages = ref([]) // { role, content, draft?, error? }
+const messages = ref([])
 const inputText = ref('')
 const loading = ref(false)
-const previewDraft = ref(null) // 最近一次成稿的草稿 { title, content, categoryName }
+const previewDraft = ref(null)
 const scrollRef = ref(null)
 const inputRef = ref(null)
 
@@ -135,7 +137,6 @@ async function send(preset) {
     const resp = await chat({ messages: payload })
     const reply = resp?.message || '（暂无回复）'
     messages.value.push({ role: 'assistant', content: reply, draft: resp?.draft || null })
-    // 只要模型给出新草稿就更新预览；返回 null 时保留上一版，不打断用户
     if (resp?.draft) previewDraft.value = resp.draft
   } catch (e) {
     messages.value.push({
@@ -170,9 +171,13 @@ function onClear() {
   previewDraft.value = null
   inputText.value = ''
 }
+
+
 </script>
 
 <style scoped>
+
+
 .agent {
   max-width: 820px;
   margin: 0 auto;
@@ -294,4 +299,6 @@ function onClear() {
 .send {
   flex-shrink: 0;
 }
+
+
 </style>

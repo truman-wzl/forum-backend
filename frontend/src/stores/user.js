@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { login as loginApi } from '@/api/user'
 
-// 用户登录态：token 与用户信息持久化到 localStorage
 export const useUserStore = defineStore('user', {
   state: () => ({
     token: localStorage.getItem('forum_token') || '',
@@ -13,7 +12,7 @@ export const useUserStore = defineStore('user', {
   },
   actions: {
     async login(payload) {
-      const data = await loginApi(payload) // 后端返回 { token, user }
+      const data = await loginApi(payload)
       this.setAuth(data.token, data.user)
       return data
     },

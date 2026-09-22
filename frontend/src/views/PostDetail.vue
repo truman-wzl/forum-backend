@@ -64,7 +64,7 @@
       </div>
     </el-card>
 
-    <!-- 评论输入 -->
+    
     <el-card class="comment-box">
       <div v-if="replyTo" class="reply-hint">
         正在回复 <b>{{ replyTo.authorNickname }}</b>
@@ -78,7 +78,7 @@
       </div>
     </el-card>
 
-    <!-- 评论列表 -->
+    
     <el-card class="comment-list">
       <div class="cl-head">全部评论（{{ post?.commentCount || 0 }}）</div>
       <el-empty v-if="!comments.length" description="还没有评论" />
@@ -105,7 +105,7 @@
             </div>
           </div>
         </div>
-        <!-- 子回复 -->
+        
         <div v-if="c.children?.length" class="children">
           <div v-for="r in c.children" :key="r.id" class="comment sub">
             <div class="c-main">
@@ -138,6 +138,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Star, Delete } from '@element-plus/icons-vue'
@@ -157,7 +159,7 @@ const loading = ref(false)
 const submitting = ref(false)
 const commentText = ref('')
 const followLoading = ref(false)
-const replyTo = ref(null) // { 顶级评论, 被回复评论 }
+const replyTo = ref(null)
 
 const myId = computed(() => userStore.user?.id)
 function canDelete(authorId) {
@@ -198,13 +200,12 @@ async function load() {
 }
 
 async function onLike() {
-  const res = await toggleLike(postId) // { liked }
+  const res = await toggleLike(postId)
   post.value.liked = res.liked
   post.value.likeCount += res.liked ? 1 : -1
 }
 
 function startReply(top, child) {
-  // 一级嵌套：回复子评论时挂到其顶级父评论下
   replyTo.value = child ? { root: top, target: child } : { root: top, target: top }
   commentText.value = child ? `回复 @${child.authorNickname}：` : `回复 @${top.authorNickname}：`
 }
@@ -243,9 +244,13 @@ async function onDeletePost() {
 }
 
 onMounted(load)
+
+
 </script>
 
 <style scoped>
+
+
 .detail {
   max-width: 900px;
   margin: 0 auto;
@@ -369,4 +374,6 @@ onMounted(load)
   border-bottom: none;
   padding: 6px 0;
 }
+
+
 </style>

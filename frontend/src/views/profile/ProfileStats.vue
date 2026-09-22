@@ -1,6 +1,6 @@
 <template>
   <div class="stats-page">
-    <!-- 筛选控制 -->
+    
     <el-card class="ctrl-card" shadow="never">
       <div class="ctrl-row">
         <span class="ctrl-label">范围</span>
@@ -29,7 +29,7 @@
       </div>
     </el-card>
 
-    <!-- 我的数据概览 -->
+    
     <div class="overview">
       <div class="ov-item">
         <div class="ov-num">{{ mySummary.postCount }}</div>
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <!-- 图表 -->
+    
     <el-card class="chart-card" shadow="never">
       <div class="chart-title">
         {{ scopeText }} · {{ windowText }} · {{ dimensionText }} TOP {{ ranking.length }}
@@ -58,7 +58,7 @@
       <el-empty v-if="!loading && !ranking.length" description="该时间段还没有数据上榜~" />
     </el-card>
 
-    <!-- 榜单列表 -->
+    
     <el-card v-if="ranking.length" class="board-card" shadow="never">
       <div
         v-for="(r, i) in ranking"
@@ -82,6 +82,8 @@
 </template>
 
 <script setup>
+
+
 import { nextTick, onMounted, onUnmounted, ref, computed, watch } from 'vue'
 import * as echarts from 'echarts'
 import { Refresh } from '@element-plus/icons-vue'
@@ -107,7 +109,7 @@ const windowText = computed(() => ({ all: '累计', day: '日榜', week: '周榜
 const dimensionText = computed(() => ({ heat: '热度', like: '点赞', comment: '评论' }[dimension.value]))
 
 function medal(i) {
-  return ['🥇', '🥈', '🥉'][i]
+  return ['金', '银', '铜'][i]
 }
 function rankClass(i) {
   return i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : ''
@@ -132,7 +134,6 @@ async function refresh() {
   }
 }
 
-// 顶部概览永远展示“我”的数据，与当前榜单 scope 无关
 async function loadSummary() {
   const mineAll = await getRanking({ scope: 'mine', window: 'all', dimension: 'heat', limit: 1000 })
   mySummary.value.postCount = mineAll.length
@@ -158,7 +159,6 @@ function renderChart() {
   const baseColor = dark ? '#5b8ff9' : '#409eff'
   const mineColor = '#e6a23c'
 
-  // 横向柱状：从上到下，需反转使第一名在顶部
   const names = ranking.value.map((r) => short(r.title)).reverse()
   const rows = [...ranking.value].reverse()
   const data = rows.map((r) => ({
@@ -220,9 +220,13 @@ onUnmounted(() => {
     chart = null
   }
 })
+
+
 </script>
 
 <style scoped>
+
+
 .stats-page {
   max-width: 900px;
   margin: 0 auto;
@@ -337,4 +341,6 @@ onUnmounted(() => {
   color: var(--el-text-color-secondary);
   font-size: 12px;
 }
+
+
 </style>

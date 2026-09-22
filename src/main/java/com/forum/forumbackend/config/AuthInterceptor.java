@@ -14,18 +14,13 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.nio.charset.StandardCharsets;
 
-/**
- * 登录鉴权拦截器：校验 JWT 并写入 {@link UserContext}。
- */
 @Component
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
-
     private static final String HEADER = "Authorization";
 
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
-
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
@@ -42,7 +37,6 @@ public class AuthInterceptor implements HandlerInterceptor {
         UserContext.set(loginUser);
         return true;
     }
-
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         UserContext.clear();

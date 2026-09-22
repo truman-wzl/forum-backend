@@ -9,14 +9,12 @@ import App from './App.vue'
 import router from './router'
 import './style.css'
 
-// 启动时恢复上次主题，避免首屏闪烁
 if (localStorage.getItem('forum_dark') === '1') {
   document.documentElement.classList.add('dark')
 }
 
 const app = createApp(App)
 
-// 注册全部 Element Plus 图标为全局组件
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }

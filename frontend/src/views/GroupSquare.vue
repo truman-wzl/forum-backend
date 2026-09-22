@@ -73,7 +73,7 @@
       @current-change="onPage"
     />
 
-    <!-- 创建吧对话框 -->
+    
     <el-dialog v-model="createDialog" title="创建吧" width="520px">
       <el-form :model="createForm" :rules="createRules" ref="createFormRef" label-position="top">
         <el-form-item label="吧名" prop="name">
@@ -128,6 +128,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, reactive, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Plus, User, Grid, Check } from '@element-plus/icons-vue'
@@ -149,7 +151,7 @@ async function load() {
   try {
     const params = { page: page.value, size: size.value }
     if (keyword.value.trim()) params.keyword = keyword.value.trim()
-    const data = await listGroups(params) // IPage<Group>
+    const data = await listGroups(params)
     groups.value = data.records
     total.value = data.total
   } finally {
@@ -183,7 +185,6 @@ async function onJoin(g) {
   }
 }
 
-// ===== 创建吧 =====
 const createDialog = ref(false)
 const creating = ref(false)
 const createFormRef = ref()
@@ -232,9 +233,13 @@ async function onCreate() {
 }
 
 onMounted(load)
+
+
 </script>
 
 <style scoped>
+
+
 .toolbar {
   display: flex;
   gap: 12px;
@@ -302,4 +307,6 @@ onMounted(load)
   margin-top: 16px;
   justify-content: center;
 }
+
+
 </style>

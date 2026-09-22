@@ -2,7 +2,6 @@
   <el-container class="layout">
     <el-header class="header">
       <div class="brand" @click="router.push('/posts')" title="吉智论坛 · 校园智慧社区">
-        <!-- 品牌徽章：外圈旋转光环，悬停时云开日出（呼应登录转场动画） -->
         <div class="badge-ring">
           <svg class="badge" viewBox="0 0 36 36">
             <defs>
@@ -16,7 +15,6 @@
               </radialGradient>
             </defs>
             <rect x="1" y="1" width="34" height="34" rx="9" fill="url(#brandBg)" />
-            <!-- 阳光射线：默认隐藏，悬停浮现 -->
             <g class="rays" stroke="#ffe58a" stroke-width="1.6" stroke-linecap="round">
               <line x1="18" y1="7.2" x2="18" y2="4.6" />
               <line x1="24.2" y1="9.4" x2="26.1" y2="7.5" />
@@ -24,9 +22,7 @@
               <line x1="25.8" y1="14.6" x2="28.4" y2="14.1" />
               <line x1="10.2" y1="14.6" x2="7.6" y2="14.1" />
             </g>
-            <!-- 太阳（拨云见日的主角） -->
             <circle class="sun" cx="18" cy="13.6" r="5.2" fill="url(#brandSun)" />
-            <!-- 云层 -->
             <g class="cloud" fill="#ffffff">
               <circle cx="16.4" cy="20.4" r="4.4" />
               <ellipse cx="13.4" cy="23.4" rx="6" ry="4" />
@@ -115,6 +111,8 @@
 </template>
 
 <script setup>
+
+
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, EditPen, Postcard, User, Sunny, Moon } from '@element-plus/icons-vue'
@@ -136,7 +134,7 @@ function triggerAvatarPick() {
 
 async function onAvatarFileChange(e) {
   const file = e.target.files?.[0]
-  e.target.value = '' // 重置，允许重复选择同一文件
+  e.target.value = ''
   if (!file) return
   if (file.size > 5 * 1024 * 1024) {
     ElMessage.error('图片不能超过 5MB')
@@ -147,11 +145,9 @@ async function onAvatarFileChange(e) {
     userStore.setUser(user)
     ElMessage.success('头像更新成功')
   } catch {
-    // request.js 拦截器已提示错误信息
   }
 }
 
-// 帖子/吧详情等子路由时，高亮对应一级菜单
 const activeMenu = computed(() => {
   if (route.path.startsWith('/posts')) return '/posts'
   if (route.path.startsWith('/groups')) return '/groups'
@@ -167,9 +163,13 @@ function onLogout() {
   ElMessage.success('已退出登录')
   router.push('/login')
 }
+
+
 </script>
 
 <style scoped>
+
+
 .layout {
   height: 100%;
 }
@@ -189,7 +189,6 @@ function onLogout() {
   white-space: nowrap;
   user-select: none;
 }
-/* 旋转光环：conic 渐变伪元素，徽章盖住中心后只露出外圈 */
 .badge-ring {
   position: relative;
   width: 36px;
@@ -219,7 +218,6 @@ function onLogout() {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(47, 111, 224, 0.45);
 }
-/* 拨云见日微动效：悬停时云滑开、太阳升起、射线浮现 */
 .sun,
 .rays,
 .cloud {
@@ -298,4 +296,6 @@ function onLogout() {
   background: var(--el-bg-color-page);
   overflow-y: auto;
 }
+
+
 </style>

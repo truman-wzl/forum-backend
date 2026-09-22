@@ -24,29 +24,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Agent 业务：智能摘要、发帖助手、客服导览。调用大模型并记录日志。
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AgentService {
-
     private static final String SUMMARY = "SUMMARY";
     private static final String ASSIST = "ASSIST";
     private static final String GUIDE = "GUIDE";
     private static final String CHAT = "CHAT";
-
     private final LlmClient llmClient;
     private final AgentLogMapper agentLogMapper;
     private final CategoryMapper categoryMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
     public String summary(SummaryRequest req) {
         String system = "你是一个论坛帖子摘要助手。请用一句简洁的中文概括用户给出的帖子正文，不要多余解释。";
         return invoke(SUMMARY, req.getContent(), system, req.getContent());
     }
-
     public String assist(AssistRequest req) {
         String hint = StringUtils.hasText(req.getCategoryName())
                 ? "，帖子将发布在「" + req.getCategoryName() + "」板块" : "";
@@ -55,21 +48,16 @@ public class AgentService {
         String user = "关键词：" + req.getKeywords();
         return invoke(ASSIST, user, system, user);
     }
-
     public String guide(GuideRequest req) {
         String system = "你是一个论坛客服导览助手。回答用户关于论坛使用的简单 FAQ 问题（如如何发帖、如何评论、如何点赞等），"
                 + "语气友好、简明扼要。若问题与论坛无关，请礼貌说明你只回答论坛相关问题。";
         return invoke(GUIDE, req.getQuestion(), system, req.getQuestion());
     }
-
-    /** 多轮对话式发帖润色 Agent。 */
     public AgentChatResponse chat(AgentChatRequest req) {
         List<AgentChatRequest.ChatMessage> history = req.getMessages();
-        // 只保留最近 12 条，防超长
         if (history.size() > 12) {
             history = history.subList(history.size() - 12, history.size());
         }
-        // 取全部分类名注入提示，保证推荐的是真实存在的板块
         List<String> categoryNames = categoryMapper.selectList(null).stream()
                 .map(Category::getName).collect(Collectors.toList());
         String cats = categoryNames.isEmpty() ? "（暂无分类）" : String.join("、", categoryNames);
@@ -79,14 +67,12 @@ public class AgentService {
                 + "每次回复只输出一个 JSON 对象，不要任何多余文字或解释，格式为："
                 + "{\"message\":\"你这轮要对用户说的话\",\"draft\":{\"title\":\"标题\",\"content\":\"正文\",\"categoryName\":\"板块名\"} 或 null}。"
                 + "当你认为草稿已经成型、值得发布时就填 draft；否则（如仍在澄清、给建议或润色中途）draft 置为 null。";
-
         List<Map<String, String>> msgs = new ArrayList<>();
         msgs.add(Map.of("role", "system", "content", system));
         for (AgentChatRequest.ChatMessage m : history) {
             String role = "assistant".equals(m.getRole()) ? "assistant" : "user";
             msgs.add(Map.of("role", role, "content", m.getContent()));
         }
-
         String reqBrief = history.get(history.size() - 1).getContent();
         AgentLog log = new AgentLog();
         log.setUserId(UserContext.userId());
@@ -107,8 +93,6 @@ public class AgentService {
             throw e;
         }
     }
-
-    /** 健壮解析模型返回：剥离 ```json 围栏、截取首个 JSON 对象；解析失败降级为纯文本 message。 */
     private AgentChatResponse parseChat(String raw, List<String> categoryNames) {
         String text = raw == null ? "" : raw.trim();
         if (text.startsWith("```")) {
@@ -133,7 +117,6 @@ public class AgentService {
                 JsonNode d = node.path("draft");
                 if (d.isObject()) {
                     String content = d.path("content").asText("");
-                    // 仅当正文非空才算成稿，避免把半成品 draft 当成可发布草稿
                     if (StringUtils.hasText(content)) {
                         String title = d.path("title").asText("");
                         String categoryName = matchCategory(d.path("categoryName").asText(""), categoryNames);
@@ -144,13 +127,10 @@ public class AgentService {
                     return new AgentChatResponse(message, draft);
                 }
             } catch (Exception ignored) {
-                // 落到下面按纯文本处理
             }
         }
         return new AgentChatResponse(raw == null ? "" : raw, null);
     }
-
-    /** 把模型给的分类名匹配到真实分类：先精确，再包含式模糊，都不中则返回 null。 */
     private String matchCategory(String given, List<String> categoryNames) {
         if (!StringUtils.hasText(given)) {
             return null;
@@ -168,7 +148,6 @@ public class AgentService {
         }
         return null;
     }
-
     private String invoke(String type, String requestContent, String system, String user) {
         AgentLog log = new AgentLog();
         log.setUserId(UserContext.userId());
@@ -188,7 +167,6 @@ public class AgentService {
             throw e;
         }
     }
-
     private String truncate(String s, int max) {
         if (s == null) {
             return null;

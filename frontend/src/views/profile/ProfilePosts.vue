@@ -38,6 +38,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Star, ChatLineSquare, Delete } from '@element-plus/icons-vue'
@@ -82,7 +84,7 @@ async function onDelete(p) {
   try {
     await ElMessageBox.confirm(`确定删除《${p.title}》吗？`, '提示', { type: 'warning' })
   } catch {
-    return // 用户取消
+    return
   }
   await deletePost(p.id)
   ElMessage.success('删除成功')
@@ -90,9 +92,13 @@ async function onDelete(p) {
 }
 
 onMounted(load)
+
+
 </script>
 
 <style scoped>
+
+
 .list {
   min-height: 200px;
 }
@@ -137,4 +143,6 @@ onMounted(load)
   margin-top: 16px;
   justify-content: center;
 }
+
+
 </style>

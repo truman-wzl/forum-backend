@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <!-- 分类筛选 -->
+    
     <div class="filter">
       <el-radio-group v-model="categoryId" @change="reload">
         <el-radio-button :value="0">全部</el-radio-button>
@@ -62,6 +62,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { listPosts, listCategories } from '@/api/post'
@@ -75,7 +77,7 @@ const loading = ref(false)
 const page = ref(1)
 const size = ref(10)
 const total = ref(0)
-const categoryId = ref(0) // 0 = 全部
+const categoryId = ref(0)
 
 function summarize(text) {
   if (!text) return ''
@@ -92,7 +94,7 @@ async function load() {
     const params = { page: page.value, size: size.value }
     if (categoryId.value) params.categoryId = categoryId.value
     if (route.query.keyword) params.keyword = route.query.keyword
-    const data = await listPosts(params) // IPage<Post>
+    const data = await listPosts(params)
     posts.value = data.records
     total.value = data.total
   } finally {
@@ -127,14 +129,17 @@ onMounted(async () => {
   load()
 })
 
-// 顶部搜索改变 keyword 时重新加载
 watch(
   () => route.query.keyword,
   () => reload()
 )
+
+
 </script>
 
 <style scoped>
+
+
 .filter {
   margin-bottom: 16px;
 }
@@ -193,4 +198,6 @@ watch(
   margin-top: 16px;
   justify-content: center;
 }
+
+
 </style>

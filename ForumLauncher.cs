@@ -7,10 +7,6 @@ using System.Reflection;
 [assembly: AssemblyProduct("JiZhi Forum")]
 [assembly: AssemblyDescription("Launch the JiZhi Forum desktop app (falls back to browser mode)")]
 
-// Tiny wrapper exe with an embedded icon.
-// Prefers the Electron desktop build in desktop\release\win-unpacked (the exe there has
-// a CJK file name, so we discover it by wildcard to keep this source pure ASCII).
-// If the desktop build is missing, falls back to the legacy start-forum.ps1 browser flow.
 class ForumLauncher
 {
     static void Main()

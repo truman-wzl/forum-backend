@@ -1,6 +1,6 @@
 <template>
   <div class="user-home" v-loading="loading">
-    <!-- 头部资料卡 -->
+    
     <el-card class="head-card" shadow="never">
       <div class="head">
         <el-avatar :size="80" :src="profile?.avatarUrl">{{ profile?.nickname?.[0] }}</el-avatar>
@@ -30,7 +30,7 @@
       </div>
     </el-card>
 
-    <!-- Tab 区 -->
+    
     <el-card class="body-card" shadow="never">
       <el-tabs v-model="tab" @tab-change="onTabChange">
         <el-tab-pane label="TA的帖子" name="posts">
@@ -82,6 +82,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { EditPen, Star, ChatLineSquare } from '@element-plus/icons-vue'
@@ -147,7 +149,6 @@ async function onToggleFollow() {
     profile.value.followedByMe = followed
     profile.value.followerCount += followed ? 1 : -1
     ElMessage.success(followed ? '关注成功' : '已取消关注')
-    // 若正在看列表，同步刷新
     if (tab.value === 'followers') await loadFollowers()
   } finally {
     followLoading.value = false
@@ -167,7 +168,6 @@ async function initAll() {
 
 onMounted(initAll)
 
-// 从一个用户主页跳到另一个（点粉丝/关注里的头像）时重载
 watch(() => route.params.id, (nv) => {
   if (nv) {
     const id = Number(nv)
@@ -178,9 +178,13 @@ watch(() => route.params.id, (nv) => {
     initAll()
   }
 })
+
+
 </script>
 
 <style scoped>
+
+
 .user-home {
   max-width: 820px;
   margin: 0 auto;
@@ -296,4 +300,6 @@ watch(() => route.params.id, (nv) => {
   color: var(--el-text-color-secondary);
   white-space: nowrap;
 }
+
+
 </style>

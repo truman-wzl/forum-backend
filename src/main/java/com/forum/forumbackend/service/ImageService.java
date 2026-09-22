@@ -24,45 +24,29 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-/**
- * AI 生图服务：调用阿里云百炼「通义万相」文生图异步接口，
- * 提交任务 → 轮询结果 → 下载图片落盘到 uploads 目录，返回持久可访问的 /uploads URL。
- * 复用 forum.agent.api-key 同一把密钥（该 key 在公网 DashScope 端点同样可用，已实测）。
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ImageService {
-
     private static final String TYPE = "IMAGE";
-
     @Value("${forum.agent.api-key:}")
     private String apiKey;
-
     @Value("${forum.agent.image.synthesis-url}")
     private String synthesisUrl;
-
     @Value("${forum.agent.image.task-url}")
     private String taskUrl;
-
     @Value("${forum.agent.image.model:wanx2.1-t2i-turbo}")
     private String model;
-
     @Value("${forum.agent.image.size:1024*1024}")
     private String size;
-
     @Value("${forum.upload.dir}")
     private String uploadDir;
-
     private final AgentLogMapper agentLogMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
-
-    /** 生成一张图片，保存到 uploads 并返回相对 URL（形如 /uploads/ai_xxx.png）。 */
     public String generate(String prompt) {
         if (!StringUtils.hasText(apiKey)) {
             throw new BusinessException("未配置大模型 API Key，无法生图");
@@ -94,14 +78,11 @@ public class ImageService {
             throw new BusinessException("AI 生图失败：" + e.getMessage());
         }
     }
-
-    /** 提交异步生图任务，返回 task_id。 */
     private String submitTask(String prompt) throws Exception {
         ObjectNode body = objectMapper.createObjectNode();
         body.put("model", model);
         body.putObject("input").put("prompt", prompt);
         body.putObject("parameters").put("n", 1).put("size", size);
-
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(synthesisUrl))
                 .timeout(Duration.ofSeconds(30))
@@ -122,8 +103,6 @@ public class ImageService {
         }
         return taskId;
     }
-
-    /** 轮询任务直至 SUCCEEDED，返回临时图片 URL（带签名、会过期，需尽快下载）。 */
     private String pollTask(String taskId) throws Exception {
         final int maxWaitSeconds = 120;
         int waited = 0;
@@ -138,7 +117,7 @@ public class ImageService {
                     .build();
             HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() != 200) {
-                continue; // 偶发查询失败，忽略并继续轮询
+                continue;
             }
             JsonNode output = objectMapper.readTree(resp.body()).path("output");
             String status = output.path("task_status").asText("");
@@ -152,12 +131,9 @@ public class ImageService {
             if ("FAILED".equals(status) || "UNKNOWN".equals(status) || "CANCELED".equals(status)) {
                 throw new BusinessException("生图失败：" + output.path("message").asText(status));
             }
-            // PENDING / RUNNING 继续等待
         }
         throw new BusinessException("生图超时，请稍后重试");
     }
-
-    /** 下载临时图片并写入 uploads 目录，返回持久相对 URL。 */
     private String downloadAndSave(String tempUrl) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(tempUrl))
@@ -174,15 +150,12 @@ public class ImageService {
         Files.write(dir.resolve(filename), resp.body());
         return "/uploads/" + filename;
     }
-
     private String truncate(String s, int max) {
         if (s == null) {
             return null;
         }
         return s.length() <= max ? s : s.substring(0, max);
     }
-
-    /** 从 DashScope 错误响应体提取 code/message，拼成人话；解析不出则回退为状态码。 */
     private String dashScopeError(String body, int status) {
         try {
             JsonNode node = objectMapper.readTree(body);
@@ -192,7 +165,6 @@ public class ImageService {
                 return ("[" + code + "] " + msg).trim();
             }
         } catch (Exception ignored) {
-            // 非 JSON 响应，落到状态码
         }
         return "状态码 " + status;
     }

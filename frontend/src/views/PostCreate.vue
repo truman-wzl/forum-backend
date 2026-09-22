@@ -92,7 +92,7 @@
       </el-form>
     </el-card>
 
-    <!-- AI 帮写对话框 -->
+    
     <el-dialog v-model="aiDialog" title="AI 发帖助手" width="480px">
       <el-form label-position="top">
         <el-form-item label="关键词 / 想法">
@@ -105,7 +105,7 @@
       </template>
     </el-dialog>
 
-    <!-- AI 配图对话框 -->
+    
     <el-dialog v-model="aiImageDialog" title="AI 生成配图" width="480px">
       <el-form label-position="top">
         <el-form-item label="画面描述">
@@ -129,6 +129,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { EditPen, MagicStick, Picture, VideoCamera, Delete } from '@element-plus/icons-vue'
@@ -145,7 +147,6 @@ const categories = ref([])
 const submitting = ref(false)
 const draftStore = useDraftStore()
 
-// 发布目标：plaza=广场帖（全局分类），group=吧帖（吧+板块）
 const targetType = ref('plaza')
 const myGroups = ref([])
 const groupBoards = ref([])
@@ -153,7 +154,6 @@ const groupBoards = ref([])
 const form = reactive({
   title: '', content: '', categoryId: null, groupId: null, boardId: null, imageUrl: '', videoUrl: ''
 })
-// 动态校验：广场帖必选分类，吧帖必选吧和板块
 const rules = computed(() => ({
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   content: [{ required: true, message: '请输入正文', trigger: 'blur' }],
@@ -180,12 +180,10 @@ async function onGroupChange(groupId) {
   groupBoards.value = detail.boards || []
 }
 
-// AI 帮写
 const aiDialog = ref(false)
 const aiLoading = ref(false)
 const aiKeywords = ref('')
 
-// AI 配图（通义万相生图）
 const aiImageDialog = ref(false)
 const aiImagePrompt = ref('')
 const aiImageLoading = ref(false)
@@ -212,7 +210,6 @@ async function onGenerate() {
 }
 
 function openAiImage() {
-  // 默认用标题作为画面描述，用户可改
   aiImagePrompt.value = form.title || ''
   aiImageDialog.value = true
 }
@@ -229,13 +226,11 @@ async function onGenImage() {
     aiImageDialog.value = false
     ElMessage.success('AI 配图已生成并设为帖子配图')
   } catch {
-    // request.js 拦截器已提示错误信息
   } finally {
     aiImageLoading.value = false
   }
 }
 
-// 媒体上传
 const imageUploading = ref(false)
 const videoUploading = ref(false)
 
@@ -250,7 +245,6 @@ async function onUploadImage({ file }) {
     form.imageUrl = res.url
     ElMessage.success('图片上传成功')
   } catch {
-    // request.js 拦截器已提示错误信息
   } finally {
     imageUploading.value = false
   }
@@ -267,7 +261,6 @@ async function onUploadVideo({ file }) {
     form.videoUrl = res.url
     ElMessage.success('视频上传成功')
   } catch {
-    // request.js 拦截器已提示错误信息
   } finally {
     videoUploading.value = false
   }
@@ -304,14 +297,12 @@ async function onSubmit() {
 onMounted(async () => {
   categories.value = await listCategories()
   myGroups.value = await listMyGroups()
-  // 从吧主页「发帖」带 groupId 过来：自动切到吧内模式并选中
   const presetGroupId = Number(route.query.groupId)
   if (presetGroupId && myGroups.value.some((g) => g.id === presetGroupId)) {
     targetType.value = 'group'
     form.groupId = presetGroupId
     await onGroupChange(presetGroupId)
   }
-  // 若从 AI 助手带了草稿过来：预填标题/正文，并按分类名匹配到真实 categoryId
   const d = draftStore.consume()
   if (d) {
     form.title = d.title || ''
@@ -321,9 +312,13 @@ onMounted(async () => {
     ElMessage.success('已载入 AI 草稿，可继续编辑或补充配图后发布')
   }
 })
+
+
 </script>
 
 <style scoped>
+
+
 .create {
   max-width: 820px;
   margin: 0 auto;
@@ -379,4 +374,6 @@ onMounted(async () => {
   background: #000;
   margin-bottom: 4px;
 }
+
+
 </style>

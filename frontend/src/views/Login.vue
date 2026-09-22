@@ -7,7 +7,7 @@
       </div>
 
       <el-tabs v-model="tab" stretch>
-        <!-- 登录 -->
+        
         <el-tab-pane label="登录" name="login">
           <el-form :model="loginForm" :rules="loginRules" ref="loginRef" @keyup.enter="onLogin">
             <el-form-item prop="account">
@@ -23,7 +23,7 @@
           </el-form>
         </el-tab-pane>
 
-        <!-- 注册 -->
+        
         <el-tab-pane label="注册" name="register">
           <el-form :model="regForm" :rules="regRules" ref="regRef">
             <el-form-item prop="studentId">
@@ -50,7 +50,7 @@
           </el-form>
         </el-tab-pane>
 
-        <!-- 找回密码 -->
+        
         <el-tab-pane label="找回密码" name="forgot">
           <el-form :model="fpForm" :rules="fpRules" ref="fpRef">
             <el-form-item prop="account">
@@ -87,6 +87,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, reactive, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { User, Lock, Postcard, Message, Key } from '@element-plus/icons-vue'
@@ -105,7 +107,6 @@ const router = useRouter()
 const userStore = useUserStore()
 const intro = useIntroStore()
 
-// 登录页底部版本与版权信息（以后改版/改描述只需改这里）
 const appVersion = 'V1.0'
 const versionDesc = '吉智论坛 · 校园智慧社区'
 const author = '鸣川拓野'
@@ -159,7 +160,6 @@ const fpRules = {
   ]
 }
 
-// ===== 验证码倒计时（注册 / 找回 各自独立）=====
 const regCd = ref(0)
 const fpCd = ref(0)
 const regSending = ref(false)
@@ -188,7 +188,6 @@ async function onSendRegCode() {
     ElMessage.success('验证码已发送，请查收邮箱')
     countdown(regCd)
   } catch {
-    // 拦截器已提示
   } finally {
     regSending.value = false
   }
@@ -209,7 +208,6 @@ async function onSendForgotCode() {
     ElMessage.success('验证码已发送，请查收邮箱')
     countdown(fpCd)
   } catch {
-    // 拦截器已提示
   } finally {
     fpSending.value = false
   }
@@ -217,8 +215,6 @@ async function onSendForgotCode() {
 
 function afterAuth() {
   const redirect = route.query.redirect
-  // 先盖上「拨云见日」转场遮罩，再跳转到论坛页；
-  // 遮罩浮于最上层，跳转完成后云层向两侧滑开、日晕露出身后已加载好的论坛。
   intro.trigger()
   router.push(redirect || '/posts')
 }
@@ -263,14 +259,17 @@ async function onReset() {
     loginForm.password = ''
     tab.value = 'login'
   } catch {
-    // 拦截器已提示
   } finally {
     loading.value = false
   }
 }
+
+
 </script>
 
 <style scoped>
+
+
 .login-page {
   height: 100%;
   display: flex;
@@ -319,4 +318,6 @@ async function onReset() {
   font-size: 12px;
   color: var(--el-text-color-secondary);
 }
+
+
 </style>

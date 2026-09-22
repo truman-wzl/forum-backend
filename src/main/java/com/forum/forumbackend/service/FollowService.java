@@ -21,22 +21,14 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * 关注/粉丝业务。单张 forum_follow 有向边表：follower 关注 followee。
- * 关注列表 = WHERE follower_id=me；粉丝列表 = WHERE followee_id=me。
- * forum_user 上的两个计数列作展示缓存，随关注/取关原子增减。
- */
 @Service
 @RequiredArgsConstructor
 public class FollowService {
-
     private static final String NORMAL = "NORMAL";
-
     private final FollowMapper followMapper;
     private final UserMapper userMapper;
     private final PostMapper postMapper;
 
-    /** 关注/取关切换，返回操作后是否为「已关注」 */
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleFollow(Long followeeId) {
         LoginUser current = UserContext.require();
@@ -65,8 +57,6 @@ public class FollowService {
         increment(meId, followeeId);
         return true;
     }
-
-    /** 用户公开主页资料 */
     public UserProfileVO getProfile(Long userId) {
         Long meId = UserContext.userId();
         User user = userMapper.selectById(userId);
@@ -89,18 +79,12 @@ public class FollowService {
         vo.setFollowedByMe(!self && isFollowing(meId, userId));
         return vo;
     }
-
-    /** 粉丝列表：关注了 userId 的人 */
     public List<UserBriefVO> listFollowers(Long userId) {
         return listRelated(true, userId);
     }
-
-    /** 关注列表：userId 关注的人 */
     public List<UserBriefVO> listFollowing(Long userId) {
         return listRelated(false, userId);
     }
-
-    /** 批量：给定候选用户集合，返回当前登录用户已关注的那些 ID（供帖子列表标注作者是否已关注） */
     public Set<Long> followedIdsOf(Long followerId, Collection<Long> candidateIds) {
         if (followerId == null || candidateIds == null || candidateIds.isEmpty()) {
             return Collections.emptySet();
@@ -110,12 +94,6 @@ public class FollowService {
                         .in(Follow::getFolloweeId, candidateIds))
                 .stream().map(Follow::getFolloweeId).collect(Collectors.toSet());
     }
-
-    // ==================== 私有 ====================
-
-    /**
-     * @param followers true=取 userId 的粉丝（按 followee 查），false=取 userId 的关注（按 follower 查）
-     */
     private List<UserBriefVO> listRelated(boolean followers, Long userId) {
         Long meId = UserContext.userId();
         List<Follow> edges = followMapper.selectList(Wrappers.<Follow>lambdaQuery()
@@ -124,14 +102,12 @@ public class FollowService {
         if (edges.isEmpty()) {
             return Collections.emptyList();
         }
-        // 关注列表要展示「被关注者」，粉丝列表要展示「关注者」
         Set<Long> peerIds = edges.stream()
                 .map(e -> followers ? e.getFollowerId() : e.getFolloweeId())
                 .collect(Collectors.toSet());
         Map<Long, User> userMap = userMapper.selectList(Wrappers.<User>lambdaQuery().in(User::getId, peerIds))
                 .stream().collect(Collectors.toMap(User::getId, Function.identity()));
         Set<Long> iFollow = followedIdsOf(meId, peerIds);
-
         List<UserBriefVO> list = new ArrayList<>();
         for (Follow e : edges) {
             Long peerId = followers ? e.getFollowerId() : e.getFolloweeId();
@@ -152,7 +128,6 @@ public class FollowService {
         }
         return list;
     }
-
     private boolean isFollowing(Long followerId, Long followeeId) {
         if (followerId == null) {
             return false;
@@ -161,14 +136,12 @@ public class FollowService {
                 .eq(Follow::getFollowerId, followerId)
                 .eq(Follow::getFolloweeId, followeeId));
     }
-
     private void increment(Long meId, Long followeeId) {
         userMapper.update(null, Wrappers.<User>lambdaUpdate()
                 .setSql("following_count = following_count + 1").eq(User::getId, meId));
         userMapper.update(null, Wrappers.<User>lambdaUpdate()
                 .setSql("follower_count = follower_count + 1").eq(User::getId, followeeId));
     }
-
     private void decrement(Long meId, Long followeeId) {
         userMapper.update(null, Wrappers.<User>lambdaUpdate()
                 .setSql("following_count = CASE WHEN following_count > 0 THEN following_count - 1 ELSE 0 END")
@@ -177,7 +150,6 @@ public class FollowService {
                 .setSql("follower_count = CASE WHEN follower_count > 0 THEN follower_count - 1 ELSE 0 END")
                 .eq(User::getId, followeeId));
     }
-
     private int nz(Integer v) {
         return v == null ? 0 : v;
     }

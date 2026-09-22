@@ -38,16 +38,11 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * 帖子业务：发帖（广场帖/吧帖）、列表、详情、删除、评论（一级嵌套）、点赞（一人一赞）、分类。
- */
 @Service
 @RequiredArgsConstructor
 public class PostService {
-
     private static final String NORMAL = "NORMAL";
     private static final String DELETED = "DELETED";
-
     private final PostMapper postMapper;
     private final CommentMapper commentMapper;
     private final LikeMapper likeMapper;
@@ -57,14 +52,10 @@ public class PostService {
     private final GroupMapper groupMapper;
     private final GroupBoardMapper groupBoardMapper;
     private final GroupService groupService;
-
     @Value("${forum.upload.dir}")
     private String uploadDir;
-
     private static final Set<String> IMAGE_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
     private static final Set<String> VIDEO_EXT = Set.of("mp4", "webm", "ogg", "mov", "m4v");
-
-    // ============================== 帖子 ==============================
 
     @Transactional(rollbackFor = Exception.class)
     public Post createPost(PostCreateRequest req) {
@@ -75,7 +66,6 @@ public class PostService {
         post.setImageUrl(StringUtils.hasText(req.getImageUrl()) ? req.getImageUrl().trim() : null);
         post.setVideoUrl(StringUtils.hasText(req.getVideoUrl()) ? req.getVideoUrl().trim() : null);
         if (req.getGroupId() != null) {
-            // 吧帖：吧存在、板块归属正确、发帖人是吧成员；不占用全局分类
             if (req.getBoardId() == null) {
                 throw new BusinessException(400, "请选择吧内板块");
             }
@@ -85,7 +75,6 @@ public class PostService {
             post.setGroupId(req.getGroupId());
             post.setBoardId(board.getId());
         } else {
-            // 广场帖：维持原有全局分类校验
             if (req.getCategoryId() == null) {
                 throw new BusinessException(400, "请选择分类");
             }
@@ -102,16 +91,12 @@ public class PostService {
         postMapper.insert(post);
         return fillPosts(Collections.singletonList(post), current.getUserId()).get(0);
     }
-
     public IPage<Post> listPosts(long current, long size, Long categoryId, String keyword) {
         return listPosts(current, size, categoryId, keyword, null);
     }
-
     public IPage<Post> listPosts(long current, long size, Long categoryId, String keyword, Long authorId) {
         return listPosts(current, size, categoryId, keyword, authorId, null, null);
     }
-
-    /** 分页帖子列表，支持分类/吧/板块过滤、标题搜索、按作者过滤 */
     public IPage<Post> listPosts(long current, long size, Long categoryId, String keyword,
                                  Long authorId, Long groupId, Long boardId) {
         Long userId = UserContext.userId();
@@ -127,8 +112,6 @@ public class PostService {
         result.setRecords(fillPosts(result.getRecords(), userId));
         return result;
     }
-
-    /** 当前登录用户自己的帖子（分页，按发帖时间倒序） */
     public IPage<Post> listMyPosts(long current, long size) {
         LoginUser me = UserContext.require();
         Page<Post> page = new Page<>(current, size);
@@ -139,7 +122,6 @@ public class PostService {
         result.setRecords(fillPosts(result.getRecords(), me.getUserId()));
         return result;
     }
-
     public Post getPostDetail(Long id) {
         Long userId = UserContext.userId();
         Post post = postMapper.selectById(id);
@@ -148,7 +130,6 @@ public class PostService {
         }
         return fillPosts(Collections.singletonList(post), userId).get(0);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public void deletePost(Long id) {
         LoginUser current = UserContext.require();
@@ -165,9 +146,6 @@ public class PostService {
         postMapper.updateById(post);
     }
 
-    // ============================== 媒体上传 ==============================
-
-    /** 上传帖子图片/视频，返回可直接访问的相对 URL */
     public String uploadMedia(MultipartFile file, String type) {
         LoginUser current = UserContext.require();
         boolean isVideo = "video".equals(type);
@@ -199,8 +177,6 @@ public class PostService {
         return "/uploads/" + filename;
     }
 
-    // ============================== 评论 ==============================
-
     @Transactional(rollbackFor = Exception.class)
     public Comment createComment(Long postId, CommentCreateRequest req) {
         LoginUser current = UserContext.require();
@@ -214,7 +190,6 @@ public class PostService {
             if (parent == null || DELETED.equals(parent.getStatus()) || !parent.getPostId().equals(postId)) {
                 throw new BusinessException(400, "被回复的评论不存在");
             }
-            // 仅一级嵌套：回复子评论时挂到其顶级父评论下
             if (parent.getParentId() != null) {
                 parentId = parent.getParentId();
             }
@@ -227,14 +202,11 @@ public class PostService {
         comment.setStatus(NORMAL);
         comment.setCreatedAt(LocalDateTime.now());
         commentMapper.insert(comment);
-
         postMapper.update(null, Wrappers.<Post>lambdaUpdate()
                 .setSql("comment_count = comment_count + 1")
                 .eq(Post::getId, postId));
-
         return fillComments(Collections.singletonList(comment)).get(0);
     }
-
     public List<Comment> listComments(Long postId) {
         List<Comment> comments = commentMapper.selectList(Wrappers.<Comment>lambdaQuery()
                 .eq(Comment::getPostId, postId)
@@ -260,7 +232,6 @@ public class PostService {
         }
         return roots;
     }
-
     @Transactional(rollbackFor = Exception.class)
     public void deleteComment(Long commentId) {
         LoginUser current = UserContext.require();
@@ -287,8 +258,6 @@ public class PostService {
             postMapper.updateById(post);
         }
     }
-
-    // ============================== 点赞 ==============================
 
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleLike(Long postId) {
@@ -318,13 +287,9 @@ public class PostService {
         return true;
     }
 
-    // ============================== 分类 ==============================
-
     public List<Category> listCategories() {
         return categoryMapper.selectList(Wrappers.<Category>lambdaQuery().orderByAsc(Category::getSortOrder));
     }
-
-    // ============================== 私有装配 ==============================
 
     private List<Post> fillPosts(List<Post> posts, Long userId) {
         if (posts == null || posts.isEmpty()) {
@@ -336,7 +301,6 @@ public class PostService {
         Map<Long, Category> catMap = categoryIds.isEmpty() ? Collections.emptyMap()
                 : categoryMapper.selectList(Wrappers.<Category>lambdaQuery().in(Category::getId, categoryIds))
                 .stream().collect(Collectors.toMap(Category::getId, Function.identity()));
-        // 吧帖回填吧名/板块名
         Set<Long> groupIds = posts.stream().map(Post::getGroupId)
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
         Map<Long, Group> groupMap = groupIds.isEmpty() ? Collections.emptyMap()
@@ -352,10 +316,8 @@ public class PostService {
                         .eq(Like::getUserId, userId)
                         .in(Like::getPostId, posts.stream().map(Post::getId).collect(Collectors.toSet())))
                 .stream().map(Like::getPostId).collect(Collectors.toSet());
-        // 当前用户关注了哪些作者（详情页/列表页关注按钮状态）
         Set<Long> followedAuthors = followService.followedIdsOf(userId,
                 posts.stream().map(Post::getAuthorId).collect(Collectors.toSet()));
-
         for (Post p : posts) {
             Category c = catMap.get(p.getCategoryId());
             if (c != null) {
@@ -379,7 +341,6 @@ public class PostService {
         }
         return posts;
     }
-
     private List<Comment> fillComments(List<Comment> comments) {
         if (comments == null || comments.isEmpty()) {
             return new ArrayList<>();
@@ -394,7 +355,6 @@ public class PostService {
         }
         return comments;
     }
-
     private Map<Long, User> mapUsers(Set<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyMap();

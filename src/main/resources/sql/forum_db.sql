@@ -1,11 +1,9 @@
--- 1. 创建课设专属数据库
 CREATE DATABASE IF NOT EXISTS forum_db
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
 USE forum_db;
 
--- 2. 用户表
 CREATE TABLE forum_user (
                             id            BIGINT AUTO_INCREMENT PRIMARY KEY,
                             student_id    VARCHAR(20) NOT NULL UNIQUE COMMENT '学号',
@@ -19,7 +17,6 @@ CREATE TABLE forum_user (
                             created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
--- 3. 分类表
 CREATE TABLE forum_category (
                                 id         BIGINT AUTO_INCREMENT PRIMARY KEY,
                                 name       VARCHAR(50) NOT NULL UNIQUE COMMENT '分类名',
@@ -27,7 +24,6 @@ CREATE TABLE forum_category (
                                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子分类表';
 
--- 3.1 吧（用户自建社区）主表
 CREATE TABLE forum_group (
                             id            BIGINT AUTO_INCREMENT PRIMARY KEY,
                             name          VARCHAR(50) NOT NULL UNIQUE COMMENT '吧名（全局唯一，解散后也不可复用）',
@@ -40,7 +36,6 @@ CREATE TABLE forum_group (
                             CONSTRAINT fk_group_owner FOREIGN KEY (owner_id) REFERENCES forum_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='吧（用户自建社区）表';
 
--- 3.2 吧成员表（一人在一个吧只有一条记录，role 区分吧主/小吧主/吧友）
 CREATE TABLE forum_group_member (
                             id         BIGINT AUTO_INCREMENT PRIMARY KEY,
                             group_id   BIGINT NOT NULL COMMENT '所属吧ID',
@@ -52,7 +47,6 @@ CREATE TABLE forum_group_member (
                             CONSTRAINT fk_gm_user  FOREIGN KEY (user_id)  REFERENCES forum_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='吧成员表';
 
--- 3.3 吧内板块表（同吧内板块名唯一）
 CREATE TABLE forum_group_board (
                             id         BIGINT AUTO_INCREMENT PRIMARY KEY,
                             group_id   BIGINT NOT NULL COMMENT '所属吧ID',
@@ -63,7 +57,6 @@ CREATE TABLE forum_group_board (
                             CONSTRAINT fk_gb_group FOREIGN KEY (group_id) REFERENCES forum_group(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='吧内板块表';
 
--- 4. 帖子表
 CREATE TABLE forum_post (
                             id            BIGINT AUTO_INCREMENT PRIMARY KEY,
                             title         VARCHAR(200) NOT NULL COMMENT '标题',
@@ -85,7 +78,6 @@ CREATE TABLE forum_post (
                             CONSTRAINT fk_post_author   FOREIGN KEY (author_id)   REFERENCES forum_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子表';
 
--- 5. 评论表
 CREATE TABLE forum_comment (
                                id         BIGINT AUTO_INCREMENT PRIMARY KEY,
                                content    VARCHAR(1000) NOT NULL COMMENT '评论内容',
@@ -99,7 +91,6 @@ CREATE TABLE forum_comment (
                                CONSTRAINT fk_comment_parent  FOREIGN KEY (parent_id) REFERENCES forum_comment(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论表';
 
--- 6. 点赞表
 CREATE TABLE forum_like (
                             id         BIGINT AUTO_INCREMENT PRIMARY KEY,
                             user_id    BIGINT NOT NULL COMMENT '点赞用户ID',
@@ -110,7 +101,6 @@ CREATE TABLE forum_like (
                             CONSTRAINT fk_like_post FOREIGN KEY (post_id) REFERENCES forum_post(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='点赞表';
 
--- 6.1 关注关系表（一条有向边：follower 关注了 followee）
 CREATE TABLE forum_follow (
                             id           BIGINT AUTO_INCREMENT PRIMARY KEY,
                             follower_id  BIGINT NOT NULL COMMENT '发起关注的用户ID',
@@ -121,7 +111,6 @@ CREATE TABLE forum_follow (
                             CONSTRAINT fk_follow_followee FOREIGN KEY (followee_id) REFERENCES forum_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='关注关系表';
 
--- 7. Agent调用日志表
 CREATE TABLE forum_agent_log (
                                  id               BIGINT AUTO_INCREMENT PRIMARY KEY,
                                  user_id          BIGINT NOT NULL COMMENT '触发用户ID',
@@ -133,19 +122,9 @@ CREATE TABLE forum_agent_log (
                                  CONSTRAINT fk_agent_user FOREIGN KEY (user_id) REFERENCES forum_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Agent调用日志表';
 
--- 8. 初始化分类数据
 INSERT INTO forum_category(name, sort_order) VALUES
                                                  ('趣事', 1),
                                                  ('吐槽', 2),
                                                  ('问答', 3),
                                                  ('分享', 4);
 
--- ============================================================
--- 增量迁移：已初始化过的旧库只需执行本节（新库直接跑上面的 CREATE 即可）
--- ============================================================
--- ALTER TABLE forum_post MODIFY category_id BIGINT DEFAULT NULL COMMENT '分类ID（广场帖必填，吧帖为空）';
--- ALTER TABLE forum_post ADD COLUMN group_id BIGINT DEFAULT NULL COMMENT '所属吧ID' AFTER category_id;
--- ALTER TABLE forum_post ADD COLUMN board_id BIGINT DEFAULT NULL COMMENT '所属吧内板块ID' AFTER group_id;
--- ALTER TABLE forum_post ADD CONSTRAINT fk_post_group FOREIGN KEY (group_id) REFERENCES forum_group(id);
--- ALTER TABLE forum_post ADD CONSTRAINT fk_post_board FOREIGN KEY (board_id) REFERENCES forum_group_board(id);
--- （forum_group / forum_group_member / forum_group_board 三张 CREATE TABLE 语句旧库也需执行）

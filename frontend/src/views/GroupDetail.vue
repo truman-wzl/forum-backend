@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading" class="page-container">
     <template v-if="group">
-      <!-- 吧头 -->
+      
       <el-card class="g-header" shadow="never">
         <div class="gh-main">
           <el-avatar :size="64" :src="group.avatarUrl">{{ group.name?.[0] }}</el-avatar>
@@ -42,7 +42,7 @@
         </div>
       </el-card>
 
-      <!-- 板块筛选 -->
+      
       <div class="filter">
         <el-radio-group v-model="boardId" @change="reloadPosts">
           <el-radio-button :value="0">全部</el-radio-button>
@@ -50,7 +50,7 @@
         </el-radio-group>
       </div>
 
-      <!-- 吧内帖子 -->
+      
       <div v-loading="postsLoading" class="post-list">
         <el-empty v-if="!postsLoading && !posts.length" description="吧里还没有帖子，发第一帖点燃它~" />
         <el-card
@@ -92,7 +92,7 @@
       />
     </template>
 
-    <!-- 成员管理 -->
+    
     <el-dialog v-model="membersDialog" title="成员管理" width="560px">
       <div v-loading="membersLoading" class="member-list">
         <div v-for="m in members" :key="m.id" class="member">
@@ -134,7 +134,7 @@
       />
     </el-dialog>
 
-    <!-- 板块管理 -->
+    
     <el-dialog v-model="boardsDialog" title="板块管理" width="480px">
       <div class="board-add">
         <el-input v-model="newBoardName" placeholder="新板块名" maxlength="50" @keyup.enter="onAddBoard" />
@@ -156,7 +156,7 @@
       </div>
     </el-dialog>
 
-    <!-- 编辑资料（吧主） -->
+    
     <el-dialog v-model="editDialog" title="编辑吧资料" width="480px">
       <el-form :model="editForm" label-position="top">
         <el-form-item label="吧名">
@@ -183,6 +183,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -231,13 +233,12 @@ async function loadGroup() {
   }
 }
 
-// ===== 吧内帖子 =====
 const posts = ref([])
 const postsLoading = ref(false)
 const page = ref(1)
 const size = ref(10)
 const total = ref(0)
-const boardId = ref(0) // 0 = 全部
+const boardId = ref(0)
 
 async function loadPosts() {
   postsLoading.value = true
@@ -274,7 +275,6 @@ function goPost() {
   router.push({ path: '/create', query: { groupId: group.value.id } })
 }
 
-// ===== 加入 / 退出 / 解散 =====
 async function onJoin() {
   await joinGroup(group.value.id)
   ElMessage.success('已加入')
@@ -296,7 +296,6 @@ async function onDismiss() {
   router.push('/groups')
 }
 
-// ===== 成员管理 =====
 const membersDialog = ref(false)
 const members = ref([])
 const membersLoading = ref(false)
@@ -307,7 +306,6 @@ const membersTotal = ref(0)
 function canOperate(m) {
   if (!group.value) return false
   if (group.value.myRole === 'OWNER') return m.role !== 'OWNER'
-  // 小吧主仅可移除普通吧友
   return group.value.myRole === 'MOD' && m.role === 'MEMBER'
 }
 
@@ -347,7 +345,6 @@ async function onRemoveMember(m) {
   loadGroup()
 }
 
-// ===== 板块管理 =====
 const boardsDialog = ref(false)
 const newBoardName = ref('')
 const boardSaving = ref(false)
@@ -406,7 +403,6 @@ async function onDeleteBoard(b) {
   reloadPosts()
 }
 
-// ===== 编辑资料 =====
 const editDialog = ref(false)
 const saving = ref(false)
 const avatarUploading = ref(false)
@@ -450,7 +446,6 @@ onMounted(async () => {
   loadPosts()
 })
 
-// 直接切换吧 id（如从搜索结果进入）时刷新
 watch(
   () => route.params.id,
   async (id) => {
@@ -460,9 +455,13 @@ watch(
     reloadPosts()
   }
 )
+
+
 </script>
 
 <style scoped>
+
+
 .g-header {
   border-radius: 10px;
   margin-bottom: 16px;
@@ -602,4 +601,6 @@ watch(
   align-items: center;
   gap: 12px;
 }
+
+
 </style>

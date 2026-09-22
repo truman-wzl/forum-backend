@@ -4,7 +4,7 @@
       <template #header><span><el-icon><Setting /></el-icon> 管理后台</span></template>
 
       <el-tabs v-model="tab" @tab-change="onTabChange">
-        <!-- 用户管理 -->
+        
         <el-tab-pane label="用户管理" name="users">
           <div class="toolbar">
             <el-input v-model="userKeyword" placeholder="学号 / 昵称" clearable style="width: 220px" @keyup.enter="loadUsers(1)" />
@@ -36,7 +36,7 @@
           <el-pagination class="pager" layout="prev, pager, next" :total="userTotal" :page-size="size" :current-page="userPage" @current-change="loadUsers" />
         </el-tab-pane>
 
-        <!-- 帖子管理 -->
+        
         <el-tab-pane label="帖子管理" name="posts">
           <el-table :data="posts" v-loading="loading" border>
             <el-table-column prop="id" label="ID" width="70" />
@@ -60,7 +60,7 @@
           <el-pagination class="pager" layout="prev, pager, next" :total="postTotal" :page-size="size" :current-page="postPage" @current-change="loadPosts" />
         </el-tab-pane>
 
-        <!-- 评论管理 -->
+        
         <el-tab-pane label="评论管理" name="comments">
           <el-table :data="comments" v-loading="loading" border>
             <el-table-column prop="id" label="ID" width="70" />
@@ -87,6 +87,8 @@
 </template>
 
 <script setup>
+
+
 import { ref, onMounted } from 'vue'
 import { Setting, Search } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -100,16 +102,13 @@ const tab = ref('users')
 const loading = ref(false)
 const size = 10
 
-// users
 const users = ref([])
 const userPage = ref(1)
 const userTotal = ref(0)
 const userKeyword = ref('')
-// posts
 const posts = ref([])
 const postPage = ref(1)
 const postTotal = ref(0)
-// comments
 const comments = ref([])
 const commentPage = ref(1)
 const commentTotal = ref(0)
@@ -192,9 +191,13 @@ function onTabChange(name) {
 }
 
 onMounted(loadUsers)
+
+
 </script>
 
 <style scoped>
+
+
 .admin {
   max-width: 1100px;
   margin: 0 auto;
@@ -211,4 +214,6 @@ onMounted(loadUsers)
   margin-top: 14px;
   justify-content: flex-end;
 }
+
+
 </style>

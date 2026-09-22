@@ -27,6 +27,8 @@
 </template>
 
 <script setup>
+
+
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { User, Document, TrendCharts, HomeFilled } from '@element-plus/icons-vue'
@@ -34,12 +36,15 @@ import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const userStore = useUserStore()
-// 高亮当前子菜单（直接取完整路径）
 const activeMenu = computed(() => route.path)
 const myId = computed(() => userStore.user?.id)
+
+
 </script>
 
 <style scoped>
+
+
 .profile-shell {
   max-width: 900px;
   margin: 0 auto;
@@ -59,4 +64,6 @@ const myId = computed(() => userStore.user?.id)
 .profile-body {
   min-height: 300px;
 }
+
+
 </style>

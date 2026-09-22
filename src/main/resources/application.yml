@@ -3,7 +3,6 @@ server:
 
 spring:
   config:
-    # 自动导入本地私密配置（邮箱授权码等），文件不存在也不报错
     import: optional:classpath:application-local.yml
   application:
     name: forum-backend
@@ -14,12 +13,9 @@ spring:
     password: "123456"
   servlet:
     multipart:
-      # 图片 5MB 够用；帖子视频放宽到 100MB，按需调整
       max-file-size: 100MB
       max-request-size: 100MB
   mail:
-    # QQ 邮箱 SMTP：host/port 非敏感写这里；username/password 写在 application-local.yml（本私有仓库已纳入跟踪，便于换机恢复；若转公开需先移除密钥）
-    # 授权码获取：QQ邮箱 设置→账户→开启SMTP服务→验证生成授权码
     host: smtp.qq.com
     port: 465
     default-encoding: UTF-8
@@ -33,51 +29,35 @@ spring:
     time-zone: Asia/Shanghai
     default-property-inclusion: always
 
-# MyBatis-Plus 配置
 mybatis-plus:
   configuration:
-    # 开启下划线转驼峰
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
       id-type: auto
     banner: false
-  # 如需 XML 映射文件，放置于 resources/mapper 下
   mapper-locations: classpath*:/mapper/**/*.xml
   type-aliases-package: com.forum.forumbackend
 
-# JWT 配置
 forum:
   jwt:
-    # 生产环境请通过环境变量注入，勿硬编码
     secret: ${FORUM_JWT_SECRET:Zm9ydW0tYmFja2VuZC1kZWZhdWx0LXNlY3JldC1rZXktcGxlYXNlLWNoYW5nZS1pdA==}
-    # Token 过期时间（毫秒），默认 24 小时
     expiration: 86400000
     header: Authorization
     prefix: "Bearer "
-  # Agent 大模型配置（阿里云百炼「通义千问」OpenAI 兼容模式）
-  # base-url 与 api-key 属于「专属部署端点 + 密钥」，统一写在 application-local.yml；
-  # 主文件故意不声明这两个键，避免占位符默认值覆盖 local（config.import 优先级坑）
   agent:
     model: ${FORUM_AGENT_MODEL:qwen-plus}
-    # 连接/读取超时（毫秒）
     timeout: 30000
-    # AI 生图（通义万相）：走公网 DashScope 异步任务接口，复用 forum.agent.api-key 同一把密钥
     image:
       synthesis-url: ${FORUM_AGENT_IMAGE_SYNTHESIS_URL:https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis}
       task-url: ${FORUM_AGENT_TASK_URL:https://dashscope.aliyuncs.com/api/v1/tasks/}
       model: ${FORUM_AGENT_IMAGE_MODEL:wanx2.1-t2i-turbo}
       size: ${FORUM_AGENT_IMAGE_SIZE:1024*1024}
-  # 初始管理员（仅当库中不存在任何 ADMIN 时创建一次）
   admin:
     student-id: ${FORUM_ADMIN_STUDENT_ID:admin}
-    # 初始密码：故意不给默认值，未配置则跳过创建，避免弱口令；
-    # 需要时用环境变量 FORUM_ADMIN_INIT_PASSWORD 注入，或写入 application-local.yml
     init-password: ${FORUM_ADMIN_INIT_PASSWORD:}
-  # 文件上传（头像）配置
   upload:
-    # 相对项目根目录，运行时解析为绝对路径；通过 /uploads/** 静态访问
     dir: ./uploads
 
 logging:

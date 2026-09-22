@@ -11,23 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * 榜单统计接口（需 Token）。
- */
 @RestController
 @RequestMapping("/api/stats")
 @RequiredArgsConstructor
 public class StatsController {
-
     private final StatsService statsService;
 
-    /**
-     * 榜单查询。
-     *
-     * @param scope     site（全站，默认）/ mine（我的帖子）
-     * @param window    day（近24h）/ week（近7天）/ all（累计，默认）
-     * @param dimension heat（默认）/ like / comment
-     */
     @GetMapping("/ranking")
     public ApiResult<List<RankingItem>> ranking(
             @RequestParam(defaultValue = "site") String scope,

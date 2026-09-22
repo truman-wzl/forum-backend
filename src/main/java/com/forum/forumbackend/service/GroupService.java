@@ -34,27 +34,18 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * 吧（用户自建社区）业务：创建、广场列表、详情、加入/退出、成员与角色管理、板块管理。
- * 角色体系：OWNER 吧主 / MOD 小吧主 / MEMBER 吧友；member_count 为展示缓存，setSql 原子增减。
- */
 @Service
 @RequiredArgsConstructor
 public class GroupService {
-
     private static final String NORMAL = "NORMAL";
     private static final String DISBANDED = "DISBANDED";
     private static final String DEFAULT_BOARD = "闲聊";
-
     private final GroupMapper groupMapper;
     private final GroupMemberMapper groupMemberMapper;
     private final GroupBoardMapper groupBoardMapper;
     private final UserMapper userMapper;
     private final PostMapper postMapper;
 
-    // ============================== 吧基础 ==============================
-
-    /** 创建吧：创建者自动成为 OWNER 并计入成员，缺省建「闲聊」板块 */
     @Transactional(rollbackFor = Exception.class)
     public Group create(GroupCreateRequest req) {
         LoginUser current = UserContext.require();
@@ -70,14 +61,12 @@ public class GroupService {
         group.setStatus(NORMAL);
         group.setCreatedAt(LocalDateTime.now());
         groupMapper.insert(group);
-
         GroupMember owner = new GroupMember();
         owner.setGroupId(group.getId());
         owner.setUserId(current.getUserId());
         owner.setRole(GroupMember.ROLE_OWNER);
         owner.setJoinedAt(LocalDateTime.now());
         groupMemberMapper.insert(owner);
-
         Set<String> boardNames = new LinkedHashSet<>();
         if (req.getBoardNames() != null) {
             req.getBoardNames().stream().filter(StringUtils::hasText).map(String::trim).forEach(boardNames::add);
@@ -96,8 +85,6 @@ public class GroupService {
         }
         return detail(group.getId());
     }
-
-    /** 吧广场：分页 + 名称/简介关键词搜索，按成员数、创建先后排序 */
     public IPage<Group> listGroups(long page, long size, String keyword) {
         Long userId = UserContext.userId();
         IPage<Group> result = groupMapper.selectPage(new Page<>(page, size), Wrappers.<Group>lambdaQuery()
@@ -109,8 +96,6 @@ public class GroupService {
         fillViews(result.getRecords(), userId, false);
         return result;
     }
-
-    /** 用户加入的吧（userId 空=我自己；供发帖选吧与个人主页展示） */
     public List<Group> listGroupsOfUser(Long userId) {
         LoginUser current = UserContext.require();
         Long target = userId != null ? userId : current.getUserId();
@@ -127,15 +112,11 @@ public class GroupService {
         fillViews(groups, current.getUserId(), false);
         return groups;
     }
-
-    /** 吧详情：含板块列表与我的角色 */
     public Group detail(Long id) {
         Group group = getNormal(id);
         fillViews(Collections.singletonList(group), UserContext.userId(), true);
         return group;
     }
-
-    /** 修改吧资料（仅吧主） */
     @Transactional(rollbackFor = Exception.class)
     public Group update(Long id, GroupUpdateRequest req) {
         requireOwner(id);
@@ -156,8 +137,6 @@ public class GroupService {
         groupMapper.updateById(group);
         return detail(id);
     }
-
-    /** 解散吧（仅吧主）：吧不可再访问，存量吧帖保留 */
     @Transactional(rollbackFor = Exception.class)
     public void dismiss(Long id) {
         requireOwner(id);
@@ -166,9 +145,6 @@ public class GroupService {
         groupMapper.updateById(group);
     }
 
-    // ============================== 成员与角色 ==============================
-
-    /** 加入吧（幂等：已加入直接返回） */
     @Transactional(rollbackFor = Exception.class)
     public void join(Long id) {
         LoginUser current = UserContext.require();
@@ -186,8 +162,6 @@ public class GroupService {
                 .setSql("member_count = member_count + 1")
                 .eq(Group::getId, id));
     }
-
-    /** 退出吧（吧主不可退出，需先解散） */
     @Transactional(rollbackFor = Exception.class)
     public void quit(Long id) {
         LoginUser current = UserContext.require();
@@ -202,8 +176,6 @@ public class GroupService {
         groupMemberMapper.deleteById(member.getId());
         decreaseMemberCount(id);
     }
-
-    /** 成员列表（分页，按加入先后，吧主在最前） */
     public IPage<GroupMember> listMembers(Long id, long page, long size) {
         getNormal(id);
         IPage<GroupMember> result = groupMemberMapper.selectPage(new Page<>(page, size),
@@ -223,8 +195,6 @@ public class GroupService {
         }
         return result;
     }
-
-    /** 任命/撤销小吧主（仅吧主） */
     @Transactional(rollbackFor = Exception.class)
     public void setRole(Long id, Long userId, String role) {
         requireOwner(id);
@@ -241,8 +211,6 @@ public class GroupService {
         target.setRole(role);
         groupMemberMapper.updateById(target);
     }
-
-    /** 移除成员：吧主可踢小吧主/吧友，小吧主仅可踢吧友 */
     @Transactional(rollbackFor = Exception.class)
     public void removeMember(Long id, Long userId) {
         LoginUser current = UserContext.require();
@@ -263,9 +231,6 @@ public class GroupService {
         groupMemberMapper.deleteById(target.getId());
         decreaseMemberCount(id);
     }
-
-    // ============================== 板块管理 ==============================
-
     public List<GroupBoard> listBoards(Long id) {
         getNormal(id);
         return groupBoardMapper.selectList(Wrappers.<GroupBoard>lambdaQuery()
@@ -273,8 +238,6 @@ public class GroupService {
                 .orderByAsc(GroupBoard::getSortOrder)
                 .orderByAsc(GroupBoard::getId));
     }
-
-    /** 新增板块（吧主/小吧主） */
     @Transactional(rollbackFor = Exception.class)
     public GroupBoard addBoard(Long id, BoardRequest req) {
         requireMod(id);
@@ -295,8 +258,6 @@ public class GroupService {
         groupBoardMapper.insert(board);
         return board;
     }
-
-    /** 重命名板块（吧主/小吧主） */
     @Transactional(rollbackFor = Exception.class)
     public void renameBoard(Long id, Long boardId, BoardRequest req) {
         requireMod(id);
@@ -308,8 +269,6 @@ public class GroupService {
         board.setName(name);
         groupBoardMapper.updateById(board);
     }
-
-    /** 删除板块（吧主/小吧主）：需板块下无正常帖子，且吧内至少保留一个板块 */
     @Transactional(rollbackFor = Exception.class)
     public void deleteBoard(Long id, Long boardId) {
         requireMod(id);
@@ -328,9 +287,6 @@ public class GroupService {
         groupBoardMapper.deleteById(boardId);
     }
 
-    // ============================== 对外校验（PostService 复用） ==============================
-
-    /** 吧存在且未解散，否则 404 */
     public Group getNormal(Long id) {
         Group group = groupMapper.selectById(id);
         if (group == null || DISBANDED.equals(group.getStatus())) {
@@ -338,8 +294,6 @@ public class GroupService {
         }
         return group;
     }
-
-    /** 板块存在且属于该吧，否则 400 */
     public GroupBoard getBoardInGroup(Long groupId, Long boardId) {
         GroupBoard board = groupBoardMapper.selectById(boardId);
         if (board == null || !board.getGroupId().equals(groupId)) {
@@ -347,14 +301,10 @@ public class GroupService {
         }
         return board;
     }
-
-    /** 当前用户在吧内的角色，未加入返回 null */
     public String getRole(Long groupId, Long userId) {
         GroupMember member = findMember(groupId, userId);
         return member == null ? null : member.getRole();
     }
-
-    /** 必须是吧成员（吧帖发帖门槛），否则 403 */
     public String requireMember(Long groupId, Long userId) {
         String role = getRole(groupId, userId);
         if (role == null) {
@@ -362,22 +312,16 @@ public class GroupService {
         }
         return role;
     }
-
-    /** 当前用户是否为吧主/小吧主（吧帖删帖权限） */
     public boolean isModerator(Long groupId, Long userId) {
         String role = getRole(groupId, userId);
         return GroupMember.ROLE_OWNER.equals(role) || GroupMember.ROLE_MOD.equals(role);
     }
-
-    // ============================== 私有工具 ==============================
-
     private GroupMember findMember(Long groupId, Long userId) {
         return groupMemberMapper.selectOne(Wrappers.<GroupMember>lambdaQuery()
                 .eq(GroupMember::getGroupId, groupId)
                 .eq(GroupMember::getUserId, userId)
                 .last("limit 1"));
     }
-
     private LoginUser requireOwner(Long id) {
         LoginUser current = UserContext.require();
         getNormal(id);
@@ -386,7 +330,6 @@ public class GroupService {
         }
         return current;
     }
-
     private void requireMod(Long id) {
         LoginUser current = UserContext.require();
         getNormal(id);
@@ -394,27 +337,22 @@ public class GroupService {
             throw new BusinessException(403, "仅吧主或小吧主可进行该操作");
         }
     }
-
     private void decreaseMemberCount(Long id) {
         groupMapper.update(null, Wrappers.<Group>lambdaUpdate()
                 .setSql("member_count = CASE WHEN member_count > 0 THEN member_count - 1 ELSE 0 END")
                 .eq(Group::getId, id));
     }
-
     private boolean existsName(String name, Long excludeId) {
         return groupMapper.selectCount(Wrappers.<Group>lambdaQuery()
                 .eq(Group::getName, name)
                 .ne(excludeId != null, Group::getId, excludeId)) > 0;
     }
-
     private boolean existsBoardName(Long groupId, String name, Long excludeId) {
         return groupBoardMapper.selectCount(Wrappers.<GroupBoard>lambdaQuery()
                 .eq(GroupBoard::getGroupId, groupId)
                 .eq(GroupBoard::getName, name)
                 .ne(excludeId != null, GroupBoard::getId, excludeId)) > 0;
     }
-
-    /** 批量回填 joined/myRole/ownerNickname/boardCount（withBoards 时附板块列表） */
     private void fillViews(List<Group> groups, Long userId, boolean withBoards) {
         if (groups == null || groups.isEmpty()) {
             return;
@@ -450,7 +388,6 @@ public class GroupService {
             }
         }
     }
-
     private Map<Long, User> mapUsers(Set<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyMap();

@@ -1,6 +1,5 @@
 import request from './request'
 
-// 管理员接口
 export const adminListPosts = (params) => request.get('/admin/posts', { params })
 export const adminDeletePost = (id) => request.delete(`/admin/posts/${id}`)
 export const adminRestorePost = (id) => request.put(`/admin/posts/${id}/restore`)
